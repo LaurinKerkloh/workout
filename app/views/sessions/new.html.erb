@@ -1,11 +1,25 @@
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-<%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
-
-<%= form_with url: session_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72 %><br>
-  <%= form.submit "Sign in" %>
+<% content_for :title, "Sign in" %>
+<%# A signed-out request from inside a frame ends up here: leave the frame and show the whole page %>
+<% content_for :head do %>
+  <% if turbo_frame_request? %><meta name="turbo-visit-control" content="reload"><% end %>
 <% end %>
-<br>
 
-<%= link_to "Forgot password?", new_password_path %>
+<div class="app-auth">
+  <div class="app-auth__intro">
+    <img class="app-auth__mark" src="/icon.svg" alt="" width="64" height="64">
+    <h1 class="title">Workout</h1>
+  </div>
+
+  <%= form_with url: session_path, class: "app-form" do |form| %>
+    <div class="app-field">
+      <%= form.label :email_address, "Email address" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
+    </div>
+    <div class="app-field">
+      <%= form.label :password, "Password" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, size: nil %>
+    </div>
+    <%= form.button "Sign in", type: :submit, class: "wk-btn wk-btn--primary wk-btn--xl wk-btn--block" %>
+    <%= link_to "Forgot password?", new_password_path, class: "wk-btn wk-btn--ghost" %>
+  <% end %>
+</div>
