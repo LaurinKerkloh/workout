@@ -33,6 +33,8 @@ Rails.application.routes.draw do
 
   resources :exercises, except: :show
 
+  match "mcp" => "mcp#handle", :via => %i[get post delete]
+
   namespace :api, defaults: {format: :json} do
     resources :workouts, only: %i[index show create update]
   end
