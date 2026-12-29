@@ -110,4 +110,10 @@ RSpec.describe ExerciseSet do
       expect(&change).to raise_error(Workout::NotAllowed)
     end
   end
+
+  it "takes 0 kg as bodyweight" do
+    set = build_workout(performance_of(exercises.bench_press, {reps: 8, weight: 60})).sets.first
+    set.update!(weight: "0")
+    expect(set.reload.weight).to be_nil
+  end
 end

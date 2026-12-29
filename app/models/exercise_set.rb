@@ -9,6 +9,9 @@ class ExerciseSet < ApplicationRecord
   enum :side, {both: "both", left: "left", right: "right"}, suffix: true, validate: true
   enum :status, {planned: "planned", done: "done", skipped: "skipped"}, validate: true
 
+  # 0 kg is bodyweight, so a weight can be taken off again with a stepper
+  normalizes :weight, with: -> { it unless it.zero? }
+
   validates :number, numericality: {only_integer: true, in: 1..MAX_PER_PERFORMANCE}
   validates :reps, numericality: {only_integer: true, in: 0..1000}, allow_nil: true
   validates :seconds, numericality: {only_integer: true, in: 0..36_000}, allow_nil: true
