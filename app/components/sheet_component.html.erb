@@ -1,0 +1,23 @@
+<%= tag.div(**wrapper_attributes) do %>
+  <%= trigger %>
+  <%= tag.dialog(**dialog_attributes) do %>
+    <% if @close_url %>
+      <%= tag.a(grab, href: @close_url, **close_attributes) %>
+    <% else %>
+      <%= tag.button(grab, type: "button", **close_attributes) %>
+    <% end %>
+    <div class="wk-sheet__head">
+      <div>
+        <% if @overline %>
+          <div class="wk-overline"><%= @overline %></div>
+        <% end %>
+        <%= tag.h2(@title, **title_attributes) %>
+      </div>
+      <%= action %>
+    </div>
+    <div class="wk-sheet__body"><%= content %></div>
+    <% if actions? %>
+      <div class="wk-sheet__actions"><%= actions %></div>
+    <% end %>
+  <% end %>
+<% end %>

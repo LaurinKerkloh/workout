@@ -1,0 +1,7 @@
+<%= tag.div(**attributes) do %>
+  <span class="wk-note__icon"><%= render IconComponent.new(@icon) %></span>
+  <div>
+    <span class="wk-note__label"><%= @label %></span>
+    <%= content %>
+  </div>
+<% end %>

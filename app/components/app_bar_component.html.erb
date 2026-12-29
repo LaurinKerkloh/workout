@@ -1,0 +1,18 @@
+<%= tag.header(**attributes) do %>
+  <% if @back_href %>
+    <%= render ButtonComponent.new(@back_label, icon: :back, icon_only: true, variant: :ghost, href: @back_href) %>
+  <% else %>
+    <span></span>
+  <% end %>
+  <div class="wk-appbar__title">
+    <%= content_tag(@heading ? :h1 : :div, @title, class: "wk-plain-heading") %>
+    <% if @subtitle %>
+      <small><%= @subtitle %></small>
+    <% end %>
+  </div>
+  <% if action? %>
+    <%= action %>
+  <% else %>
+    <span></span>
+  <% end %>
+<% end %>

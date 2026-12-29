@@ -1,0 +1,31 @@
+<% if content.present? %>
+  <%= tag.details(**details_attributes) do %>
+    <summary class="wk-card wk-summary">
+      <span>
+        <span class="label"><%= @title %></span>
+        <span class="wk-caption"><%= @caption %></span>
+      </span>
+      <%= render IconComponent.new(:chevron_down) %>
+    </summary>
+    <div class="wk-collapse__body"><%= content %></div>
+  <% end %>
+<% else %>
+  <%= tag.div(**attributes) do %>
+    <div>
+      <% if @href %>
+        <%= tag.a(@title, href: @href, class: "label wk-cover-link") %>
+      <% else %>
+        <div class="label"><%= @title %></div>
+      <% end %>
+      <% if @caption %>
+        <div class="wk-caption"><%= @caption %></div>
+      <% end %>
+    </div>
+    <% if @target %>
+      <span class="numeral wk-num">
+        <%= @target %><% if @unit %><span class="wk-caption"> <%= @unit %></span><% end %>
+      </span>
+    <% end %>
+    <%= trailing %>
+  <% end %>
+<% end %>

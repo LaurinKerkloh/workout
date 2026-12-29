@@ -1,0 +1,5 @@
+<%= tag.div(**attributes) do %>
+  <% @segments.each do |segment| %>
+    <%= tag.i(class: STATES.fetch(segment[:state]), style: "--n:#{segment[:sets].to_i}") %>
+  <% end %>
+<% end %>

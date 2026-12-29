@@ -1,0 +1,26 @@
+<%= tag.section(**attributes) do %>
+  <% if context? %>
+    <div class="wk-now__context"><%= context %></div>
+  <% end %>
+  <h2 class="wk-now__name"><%= @name %></h2>
+  <% if @side %>
+    <div class="wk-now__side" role="group" aria-label="Side">
+      <% SIDES.each do |side, name| %>
+        <%= tag.span(aria: {current: (true if side == @side)}) do %>
+          <%= name.upcase %><% if @done_sides.include?(side) %> ✓<% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="wk-now__target">
+    <%= render amount %>
+    <%= render load %>
+  </div>
+  <% if note? %>
+    <div class="wk-now__note"><%= note %></div>
+  <% end %>
+  <%= content %>
+  <% if actions? %>
+    <div class="wk-now__actions"><%= actions %></div>
+  <% end %>
+<% end %>

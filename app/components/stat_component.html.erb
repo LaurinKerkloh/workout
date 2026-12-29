@@ -1,0 +1,6 @@
+<%= tag.div(**@html) do %>
+  <div class="wk-caption"><%= @label %></div>
+  <div class="<%= value_classes %>">
+    <%= @value %><% if @unit %><span class="wk-caption"> <%= @unit %></span><% end %>
+  </div>
+<% end %>

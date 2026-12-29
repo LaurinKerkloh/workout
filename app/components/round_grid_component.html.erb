@@ -1,0 +1,20 @@
+<%= tag.div(**attributes) do %>
+  <div class="wk-rounds__row" role="row">
+    <span role="columnheader"><span class="wk-hidden">Round</span></span>
+    <% @columns.each do |column| %>
+      <span class="wk-overline wk-rounds__head" role="columnheader"><%= column %></span>
+    <% end %>
+  </div>
+  <% @rounds.each.with_index(1) do |round, number| %>
+    <div class="wk-rounds__row" role="row">
+      <span class="<%= round_classes(round) %>" role="rowheader">Round <%= number %></span>
+      <% round.each do |set| %>
+        <% if set %>
+          <%= cell(set) %>
+        <% else %>
+          <span class="wk-caption wk-rounds__head" role="cell">–</span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

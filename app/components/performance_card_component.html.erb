@@ -1,0 +1,52 @@
+<%= tag.article(**attributes) do %>
+  <div class="<%= head_classes %>">
+    <%= handle %>
+    <div>
+      <h3 class="wk-perf__name">
+        <% if @href %>
+          <%= tag.a(@name, href: @href, class: "wk-cover-link") %>
+        <% else %>
+          <%= @name %>
+        <% end %>
+      </h3>
+      <% if @muscles.any? || @secondary_muscles.any? %>
+        <div class="wk-perf__sub">
+          <% @muscles.each do |muscle| %>
+            <%= render ChipComponent.new(muscle) %>
+          <% end %>
+          <% @secondary_muscles.each do |muscle| %>
+            <%= render ChipComponent.new(muscle, secondary: true) %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <% if menu? %>
+      <div class="wk-perf__menu"><%= menu %></div>
+    <% end %>
+  </div>
+  <% if sets? %>
+    <div class="wk-sets wk-perf__sets">
+      <% sets.each do |set| %>
+        <%= set %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if notes? %>
+    <div class="wk-perf__notes">
+      <% notes.each do |note| %>
+        <%= note %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= content %>
+  <% if rest? || add_set? %>
+    <div class="wk-perf__foot">
+      <% if rest? %>
+        <%= rest %>
+      <% else %>
+        <span></span>
+      <% end %>
+      <%= add_set %>
+    </div>
+  <% end %>
+<% end %>

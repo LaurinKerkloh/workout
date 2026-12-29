@@ -1,0 +1,9 @@
+<label class="wk-option">
+  <span>
+    <span class="wk-option__name"><%= @title %></span>
+    <% if @caption %>
+      <span class="wk-caption"><%= @caption %></span>
+    <% end %>
+  </span>
+  <%= tag.input(**input_attributes) %>
+</label>
