@@ -1,4 +1,5 @@
 ReActionView.configure do |config|
   config.intercept_erb = true
-  config.debug_mode = Rails.env.development?
+  # Wraps every output tag in a <span>, which breaks the design system's child and sibling selectors
+  config.debug_mode = ENV["HERB_DEBUG"].present?
 end
