@@ -1,0 +1,64 @@
+class ExerciseSet < ApplicationRecord
+  include PlanGuarded
+
+  MAX_PER_PERFORMANCE = 30
+
+  belongs_to :performance, inverse_of: :exercise_sets
+  delegate :item, :workout, :exercise, to: :performance
+
+  enum :side, {both: "both", left: "left", right: "right"}, suffix: true, validate: true
+  enum :status, {planned: "planned", done: "done", skipped: "skipped"}, validate: true
+
+  validates :number, numericality: {only_integer: true, in: 1..MAX_PER_PERFORMANCE}
+  validates :reps, numericality: {only_integer: true, in: 0..1000}, allow_nil: true
+  validates :seconds, numericality: {only_integer: true, in: 0..36_000}, allow_nil: true
+  validates :weight, numericality: {in: 0..2000}, allow_nil: true
+  validate :side_matches_exercise, :target_matches_exercise, if: -> { performance&.exercise }
+
+  before_create :ensure_workout_editable
+  before_destroy :ensure_workout_editable, unless: :destroyed_by_association
+  after_destroy :close_gap, unless: :destroyed_by_association
+
+  def targets = {reps:, seconds:, weight:}
+
+  # Values left out or blank keep the target. Logging again corrects the values but not the time.
+  def log!(reps: nil, seconds: nil, weight: nil)
+    ensure_in_progress
+    update!({reps:, seconds:, weight:}.compact_blank.merge(status: :done, completed_at: completed_at || Time.current))
+  end
+
+  def undo!
+    update!(status: :planned, completed_at: nil)
+  end
+
+  def skip!
+    ensure_in_progress
+    update!(status: :skipped, completed_at: nil)
+  end
+
+  private
+
+  def ensure_in_progress
+    raise Workout::NotAllowed, "Start the workout first" unless workout.in_progress?
+  end
+
+  def side_matches_exercise
+    return if exercise.sides.include?(side)
+
+    errors.add(:side, "must be #{exercise.sides.to_sentence(two_words_connector: " or ")} for #{exercise.name}")
+  end
+
+  def target_matches_exercise
+    used, unused = exercise.measured_by_time? ? %i[seconds reps] : %i[reps seconds]
+    errors.add(used, :blank) if self[used].nil?
+    errors.add(unused, "must be empty, #{exercise.name} is measured in #{used}") if self[unused]
+  end
+
+  # A set goes with its other side, and later sets move up. One by one because of the unique index.
+  def close_gap
+    others = performance.exercise_sets.reset
+    others.select { it.number == number }.each(&:delete)
+    others.select { it.number > number }.each { it.update_columns(number: it.number - 1) }
+    performance.exercise_sets.reset
+  end
+end
