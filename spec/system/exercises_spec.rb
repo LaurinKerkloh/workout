@@ -19,6 +19,8 @@ RSpec.describe "Exercise library" do
     expect(page).to have_css(".wk-row", count: 1, text: "Side delts · Chest")
     expect(page).to have_current_path(exercises_path(name: "fly"))
 
+    # Not from the page as it is: a click in the millisecond in which Turbo updates the URL gets lost
+    visit current_path + "?name=fly"
     click_link "Cable fly"
     expect(page).to have_field("Exercise group", with: "Flys")
     accept_confirm { click_button "Delete exercise" }
