@@ -1,0 +1,27 @@
+<%# locals: (set:) %>
+<% performance = set.performance %>
+<% timer = {controller: "countdown", countdown_seconds_value: set.seconds} if set.seconds&.positive? %>
+<%= render NowCardComponent.new(
+  name: set.exercise.name,
+  **set.targets,
+  side: (set.side.to_sym unless set.both_side?),
+  done_sides: performance.sets.select { it.number == set.number && it.done? }.map { it.side.to_sym },
+  data: timer
+) do |card| %>
+  <% card.with_context(set_context(set), slot: performance.superset_slot, position: (set_position(set) unless performance.superset_slot)) %>
+  <% if (note = performance.last_performance&.next_time_notes) %>
+    <% card.with_note(kind: :next, label: "Your note") { note } %>
+  <% end %>
+  <% if performance.notes %>
+    <p class="doing-plan-note"><%= performance.notes %></p>
+  <% end %>
+  <% if timer %>
+    <%= render ButtonComponent.new("Start timer", block: true, class: "doing-countdown", data: {countdown_target: "button", action: "countdown#toggle"}) %>
+  <% end %>
+  <% card.with_actions do %>
+    <%= render ButtonComponent.new(
+      adjust_label(set), icon: :edit, icon_only: true, size: :xl, href: new_exercise_set_log_path(set), data: {turbo_frame: "sheet"}
+    ) %>
+    <%= render ButtonComponent.new(log_label(set), icon: :check, variant: :primary, size: :xl, href: exercise_set_log_path(set), method: :post) %>
+  <% end %>
+<% end %>

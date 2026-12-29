@@ -1,0 +1,24 @@
+/* The screens used while training: now, rest, finish */
+.doing-progress { padding: 0 var(--space-4) var(--space-2); }
+.doing-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.doing-sets:has(> .wk-sets) { padding: var(--space-2); }
+.doing-sets .wk-rounds__head { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doing-sets a.wk-rounds__cell { text-decoration: none; }
+.doing-hint { display: flex; justify-content: center; }
+.doing-plan-note { margin-top: var(--space-3); color: var(--ink-muted); font: 400 15px/20px var(--font-sans); }
+.doing-countdown { margin-top: var(--space-4); }
+
+.doing-logged { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 40px; }
+.doing-logged strong { color: var(--ink); font-weight: inherit; }
+
+/* The end of the screen is where the thumb is */
+.doing-rest { flex: 1; display: flex; flex-direction: column; gap: var(--space-5); }
+.doing-rest__end { display: flex; flex-direction: column; gap: var(--space-5); margin-top: auto; }
+
+.doing-steppers { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: var(--space-3); }
+
+.doing-open { display: flex; flex-direction: column; gap: var(--space-3); }
+.doing-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.doing-exercise { display: flex; flex-direction: column; gap: var(--space-2); }
+.doing-exercise__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.doing-exercise__head > .wk-caption { text-align: right; }

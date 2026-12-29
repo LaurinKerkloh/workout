@@ -1,0 +1,17 @@
+<%= render "workouts/doing_header", workout: @workout, back_href: workout_run_path(@workout) %>
+
+<% logged = @workout.last_logged_set %>
+<div class="doing-rest">
+  <%= render "workouts/logged_set", set: logged %>
+  <%= render RestTimerComponent.new(
+    label: @rest.label, seconds: @rest.seconds, ends_at: @rest.ends_at,
+    key: "#{logged.id}-#{logged.completed_at.to_f}",
+    data: {controller: "visit", visit_url_value: workout_run_path(@workout), action: "rest-timer:finished->visit#go"}
+  ) %>
+  <div class="doing-rest__end">
+    <%= render NextUpComponent.new(label: next_up_label(@rest.next_set), **next_up(@rest.next_set, after: logged)) %>
+    <%= render ButtonComponent.new(
+      "Skip rest", icon: :skip, variant: :rest, size: :xl, block: true, href: workout_run_path(@workout), data: {turbo_action: "replace"}
+    ) %>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<%# locals: (current:) %>
+<div class="wk-sets">
+  <% current.performance.sets.group_by(&:number).each do |number, sets| %>
+    <% if sets.one? %>
+      <% set = sets.first %>
+      <% row = set_row(set) %>
+      <%= render SetRowComponent.new(
+        number:, **row,
+        state: (set == current) ? :current : row[:state],
+        meta: (set == current) ? "now" : last_values(set)
+      ) %>
+    <% else %>
+      <% left, right = sets.map { set_row(it) } %>
+      <%= render SetPairComponent.new(number:, left:, right:, state: (number == current.number) ? :current : :planned) %>
+    <% end %>
+  <% end %>
+</div>

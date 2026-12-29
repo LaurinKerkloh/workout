@@ -1,0 +1,22 @@
+<%# locals: (workout:, back_href:) %>
+<% content_for :title, workout.name %>
+<% content_for :head do %>
+  <%# The pages are about this very moment, so Turbo must not show an older one %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+<% content_for :header do %>
+  <div data-controller="wake-lock" data-action="visibilitychange@document->wake-lock#request">
+    <%= render AppBarComponent.new(
+      title: workout.name,
+      subtitle: safe_join([elapsed_time(workout), " · ", sets_progress(workout)]),
+      back_href:
+    ) do |bar| %>
+      <% bar.with_action do %>
+        <%= render "workouts/doing_menu", workout:, set: workout.next_step %>
+      <% end %>
+    <% end %>
+    <div class="doing-progress">
+      <%= render ProgressRailComponent.new(segments: progress_segments(workout), label: "#{sets_progress(workout)} done") %>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,8 @@
+<% content_for :title, @set.exercise.name %>
+<% if turbo_frame_request? %>
+  <%= turbo_frame_tag "sheet" do %>
+    <%= render "exercise_sets/logs/sheet", set: @set, close_url: nil %>
+  <% end %>
+<% else %>
+  <%= render "exercise_sets/logs/sheet", set: @set, close_url: workout_run_path(@workout) %>
+<% end %>

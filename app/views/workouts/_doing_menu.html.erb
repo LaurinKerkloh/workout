@@ -1,0 +1,19 @@
+<%# locals: (workout:, set:) %>
+<%= render SheetComponent.new(title: "Workout") do |sheet| %>
+  <% sheet.with_trigger do %>
+    <%= render ButtonComponent.new("Workout menu", icon: :more, icon_only: true, variant: :ghost, data: {action: "sheet#open"}) %>
+  <% end %>
+  <%= render ButtonComponent.new(
+    "Skip #{set.exercise.name} set #{set.number}#{" #{set.side}" unless set.both_side?}",
+    icon: :skip, block: true, href: exercise_set_skip_path(set), method: :post
+  ) %>
+  <% if set.performance.sets.count(&:planned?) > 1 %>
+    <%= render ButtonComponent.new(
+      "Skip the rest of #{set.exercise.name}",
+      icon: :skip, block: true, href: item_skip_path(set.item), method: :post,
+      data: {turbo_confirm: "Skip all remaining sets of #{set.exercise.name}?"}
+    ) %>
+  <% end %>
+  <%= render ButtonComponent.new("Edit workout", icon: :edit, block: true, href: workout_path(workout)) %>
+  <%= render ButtonComponent.new("Finish early", icon: :check, block: true, href: workout_finish_path(workout)) %>
+<% end %>
