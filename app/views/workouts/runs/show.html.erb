@@ -1,0 +1,22 @@
+<%= render "workouts/doing_header", workout: @workout, back_href: root_path %>
+
+<div class="doing-stack">
+  <%= render "workouts/runs/now", set: @set %>
+
+  <section class="wk-card doing-sets" aria-label="<%= @set.item.block.superset? ? "Rounds" : "Sets" %>">
+    <% if @set.item.block.superset? %>
+      <%= render RoundGridComponent.new(**round_grid(@set.item.block.superset, @set)) %>
+    <% else %>
+      <%= render "workouts/runs/sets", current: @set %>
+    <% end %>
+  </section>
+
+  <% if (upcoming = upcoming_set(@workout, @set)) %>
+    <%= render NextUpComponent.new(label: upcoming_label(@workout, @set, upcoming), **next_up(upcoming, after: @set)) %>
+  <% end %>
+  <% if (rest = @workout.rest_after_round(@set)) %>
+    <div class="doing-hint">
+      <%= render RestChipComponent.new(seconds: rest.seconds, text: rest_hint(@set)) %>
+    </div>
+  <% end %>
+</div>

@@ -29,6 +29,9 @@ class Item < ApplicationRecord
 
   def performances = subtree.filter_map(&:performance)
 
+  # The superset an exercise is part of, or itself
+  def block = parent_item&.superset? ? parent_item : self
+
   def superset_letter
     index = workout.superset_items.index(self) if superset?
     ("A"..).first(index + 1).last if index

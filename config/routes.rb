@@ -22,12 +22,13 @@ Rails.application.routes.draw do
       resource :position, only: :update
       resource :rest, only: %i[edit update]
       resource :sets, only: %i[create update]
+      resource :skip, only: :create
     end
   end
 
   resources :exercise_sets, only: %i[update destroy] do
     scope module: :exercise_sets do
-      resource :log, only: %i[create destroy]
+      resource :log, only: %i[new create update destroy]
       resource :skip, only: :create
     end
   end

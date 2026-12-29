@@ -1,0 +1,55 @@
+<% open_count = @workout.sets_count - @workout.done_sets_count - @workout.skipped_sets_count %>
+<% content_for :title, "Finish #{@workout.name}" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+<% content_for :header do %>
+  <%= render AppBarComponent.new(
+    title: @workout.name, subtitle: day(@workout.started_at), heading: false,
+    back_href: open_count.zero? ? workout_path(@workout) : workout_run_path(@workout)
+  ) %>
+<% end %>
+
+<div>
+  <h1 class="title"><%= open_count.zero? ? "Workout done" : "Finish early" %></h1>
+  <p class="wk-caption">Write notes for next time while you remember.</p>
+</div>
+
+<% if open_count.positive? %>
+  <section class="wk-card doing-open">
+    <p><%= pluralize(open_count, "set") %> <%= (open_count == 1) ? "is" : "are" %> not done yet. Finishing marks <%= (open_count == 1) ? "it" : "them" %> as skipped.</p>
+    <%= render ButtonComponent.new("Back to the workout", icon: :back, block: true, href: workout_run_path(@workout)) %>
+  </section>
+<% elsif (logged = @workout.last_logged_set) %>
+  <%= render "workouts/logged_set", set: logged %>
+<% end %>
+
+<div class="doing-stats">
+  <%= render StatComponent.new(label: "Time", value: clock(@workout.logged_duration)) %>
+  <%= render StatComponent.new(label: "Sets", value: @workout.done_sets_count, unit: "/ #{@workout.sets_count}") %>
+  <%= render StatComponent.new(label: "Skipped", value: @workout.skipped_sets_count) %>
+</div>
+
+<%= form_with url: workout_finish_path(@workout), id: "finish", class: "app-group", data: {
+  controller: "draft", draft_key_value: "finish:#{@workout.id}", action: "input->draft#save turbo:submit-end->draft#clear"
+} do %>
+  <h2 class="wk-overline wk-plain-heading">Notes for next time</h2>
+  <% @workout.performances.each do |performance| %>
+    <% if performance.sets.any?(&:done?) %>
+      <%= render "workouts/finishes/exercise", performance: %>
+    <% else %>
+      <%= render SummaryCardComponent.new(title: performance.exercise.name) do |card| %>
+        <% card.with_trailing do %>
+          <span class="wk-caption"><s><%= sets_target(performance.sets) %></s> · <%= open_sets(performance) %></span>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% content_for :actions do %>
+  <%= render ActionBarComponent.new do %>
+    <%= render ButtonComponent.new("Finish and copy", type: "submit", form: "finish", name: "copy", value: "1") %>
+    <%= render ButtonComponent.new("Finish workout", icon: :check, variant: :primary, type: "submit", form: "finish") %>
+  <% end %>
+<% end %>

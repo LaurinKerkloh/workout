@@ -1,0 +1,11 @@
+<%# locals: (performance:) %>
+<div class="wk-card doing-exercise">
+  <div class="doing-exercise__head">
+    <h3 class="label"><%= performance.exercise.name %></h3>
+    <span class="wk-caption"><%= [sets_log(performance.sets), open_sets(performance)].compact.join(" · ") %></span>
+  </div>
+  <%= render FieldComponent.new(
+    label: "Next time", name: "next_time_notes[#{performance.id}]", value: performance.next_time_notes, type: :textarea, accent: true,
+    input: {placeholder: "What to change next time", maxlength: 5000, data: {draft_target: "field"}, aria: {label: "Next time: #{performance.exercise.name}"}}
+  ) %>
+</div>

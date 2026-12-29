@@ -1,12 +1,12 @@
 # A unilateral set: one number, a line per side. Each side is a hash with reps:/seconds:, weight:, state:
-# (:planned, :done or :skipped) and optionally href:. `state` :active or :current highlights the pair and its first
+# (:planned, :done or :skipped) and optionally href: and data: of the link. `state` :active or :current highlights the pair and its first
 # planned side; a pair without planned sides shows as done or skipped by itself.
 class SetPairComponent < ApplicationComponent
   STATES = %i[planned active current].freeze
   SIDE_STATES = %i[planned done skipped].freeze
   NAMES = {left: "Left", right: "Right"}.freeze
 
-  Side = Data.define(:key, :state, :values, :href, :up) do
+  Side = Data.define(:key, :state, :values, :href, :data, :up) do
     def letter = NAMES.fetch(key).first
 
     def name = NAMES.fetch(key)
@@ -35,7 +35,7 @@ class SetPairComponent < ApplicationComponent
         state = side.fetch(:state, :planned)
         raise ArgumentError, "unknown state #{state.inspect}" unless SIDE_STATES.include?(state)
 
-        Side.new(key:, state:, values: side.slice(:reps, :seconds, :weight), href: side[:href],
+        Side.new(key:, state:, values: side.slice(:reps, :seconds, :weight), href: side[:href], data: side[:data],
           up: @state != :planned && key == up)
       end
     end

@@ -24,7 +24,11 @@ class ExerciseSet < ApplicationRecord
   # Values left out or blank keep the target. Logging again corrects the values but not the time.
   def log!(reps: nil, seconds: nil, weight: nil)
     ensure_in_progress
-    update!({reps:, seconds:, weight:}.compact_blank.merge(status: :done, completed_at: completed_at || Time.current))
+    transaction do
+      # Not from memory: a double tap may have logged it in the meantime
+      logged_at = self.class.where(id:).pick(:completed_at)
+      update!({reps:, seconds:, weight:}.compact_blank.merge(status: :done, completed_at: logged_at || Time.current))
+    end
   end
 
   def undo!

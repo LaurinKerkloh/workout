@@ -1,0 +1,5 @@
+<%# locals: (set:) %>
+<div class="doing-logged">
+  <p class="wk-caption"><strong>Logged</strong> · <%= logged_set(set) %></p>
+  <%= render ButtonComponent.new("Undo", variant: :ghost, size: :sm, href: exercise_set_log_path(set), method: :delete) %>
+</div>

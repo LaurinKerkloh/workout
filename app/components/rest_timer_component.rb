@@ -17,6 +17,7 @@ class RestTimerComponent < ApplicationComponent
     merge_attributes({class: "wk-resttimer", data: {
       controller: "rest-timer",
       rest_timer_ends_at_value: (@ends_at.to_f * 1000).round,
+      rest_timer_now_value: (Time.current.to_f * 1000).round,
       rest_timer_seconds_value: @seconds,
       rest_timer_key_value: @key
     }}, @html)

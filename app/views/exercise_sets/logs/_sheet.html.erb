@@ -1,0 +1,29 @@
+<%# locals: (set:, close_url:) %>
+<% exercise = set.exercise %>
+<% last = set.performance.last_set_for(set) %>
+<%= render SheetComponent.new(
+  title: exercise.name,
+  overline: [set_position(set), (set.side unless set.both_side?)].compact.join(" · "),
+  open: true, close_url:
+) do |sheet| %>
+  <%# Undoing needs a form of its own, so the buttons sit outside both %>
+  <%= form_with url: exercise_set_log_path(set), method: (set.done? ? :patch : :post), id: "log", class: "doing-steppers", data: {turbo_frame: "_top"} do %>
+    <% if exercise.measured_by_time? %>
+      <%= render StepperComponent.new(name: "seconds", label: "Time", value: set.seconds, step: 5, max: 36_000, format: :time) %>
+    <% else %>
+      <%= render StepperComponent.new(name: "reps", label: "Reps", value: set.reps, max: 1000) %>
+    <% end %>
+    <% if exercise.weighted? || set.weight %>
+      <%= render StepperComponent.new(name: "weight", label: "Weight · kg", value: set.weight, step: 2.5, max: 2000) %>
+    <% end %>
+  <% end %>
+  <% if last %>
+    <p class="wk-caption">Last time <%= target(**last.targets) %></p>
+  <% end %>
+  <% sheet.with_actions do %>
+    <% unless set.planned? %>
+      <%= render ButtonComponent.new(set.done? ? "Not done yet" : "Do it later", href: exercise_set_log_path(set), method: :delete, data: {turbo_frame: "_top"}) %>
+    <% end %>
+    <%= render ButtonComponent.new(set.done? ? "Save" : log_label(set), icon: :check, variant: :primary, type: "submit", form: "log") %>
+  <% end %>
+<% end %>
