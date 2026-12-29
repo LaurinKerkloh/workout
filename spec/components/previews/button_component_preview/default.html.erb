@@ -1,0 +1,14 @@
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center">
+  <%= render ButtonComponent.new("Start workout", variant: :primary) %>
+  <%= render ButtonComponent.new("Add exercise", icon: :plus) %>
+  <%= render ButtonComponent.new("Skip set", variant: :ghost) %>
+  <%= render ButtonComponent.new("Delete workout", variant: :danger) %>
+  <%= render ButtonComponent.new("More", icon: :more, icon_only: true) %>
+  <%= render ButtonComponent.new("Swap", icon: :swap, size: :sm) %>
+  <%= render ButtonComponent.new("Disabled", disabled: true) %>
+  <%= render ButtonComponent.new("Undo", variant: :ghost, size: :sm, href: "#", method: :delete) %>
+</div>
+<div style="display: grid; gap: var(--space-3); margin-top: var(--space-4)">
+  <%= render ButtonComponent.new("Log set", icon: :check, variant: :primary, size: :xl, block: true) %>
+  <%= render ButtonComponent.new("Skip rest", icon: :skip, variant: :rest, size: :xl, block: true, href: "#") %>
+</div>

@@ -1,0 +1,16 @@
+<%= content_tag(@href ? :a : :div, **attributes) do %>
+  <span class="wk-set__disc">
+    <span class="wk-hidden">Set</span>
+    <% if @state == :done %>
+      <span class="wk-hidden"><%= @number %>, done:</span>
+      <%= render IconComponent.new(:check) %>
+    <% else %>
+      <%= @number %>
+      <% if @state == :skipped %>
+        <span class="wk-hidden">, skipped:</span>
+      <% end %>
+    <% end %>
+  </span>
+  <%= render SetValuesComponent.new(**@values) %>
+  <span class="wk-set__meta"><%= content.presence || @meta %></span>
+<% end %>

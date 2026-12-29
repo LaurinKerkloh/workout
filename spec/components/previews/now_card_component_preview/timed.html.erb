@@ -1,0 +1,7 @@
+<%= render NowCardComponent.new(name: "Plank", seconds: 45) do |card| %>
+  <% card.with_context("Finisher", position: "Set 1 of 2") %>
+  <% card.with_actions do %>
+    <%= render ButtonComponent.new("Adjust time", icon: :edit, icon_only: true, size: :xl) %>
+    <%= render ButtonComponent.new("Log set", icon: :check, variant: :primary, size: :xl, href: "#", method: :post) %>
+  <% end %>
+<% end %>

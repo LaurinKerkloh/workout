@@ -1,0 +1,15 @@
+<%= tag.div(**attributes) do %>
+  <label class="wk-caption wk-stepper__label" for="<%= @id %>"><%= @label %></label>
+  <div class="wk-stepper">
+    <%= tag.button(type: "button", aria: {label: @decrease_label || "Decrease #{noun}"}, data: {action: "stepper#decrement"}) do %>
+      <%= render IconComponent.new(:minus) %>
+    <% end %>
+    <%= tag.input(**display_attributes) %>
+    <%= tag.button(type: "button", aria: {label: @increase_label || "Increase #{noun}"}, data: {action: "stepper#increment"}) do %>
+      <%= render IconComponent.new(:plus) %>
+    <% end %>
+  </div>
+  <% if time? %>
+    <%= tag.input(type: "hidden", name: @name, value: @value, data: {stepper_target: "field"}) %>
+  <% end %>
+<% end %>

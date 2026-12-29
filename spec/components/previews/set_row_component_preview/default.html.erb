@@ -1,0 +1,9 @@
+<div class="wk-card">
+  <div class="wk-sets">
+    <%= render SetRowComponent.new(number: 1, reps: 8, weight: 60, state: :done, meta: "done") %>
+    <%= render SetRowComponent.new(number: 2, reps: 8, weight: 60, state: :active, meta: "now") %>
+    <%= render SetRowComponent.new(number: 3, reps: 8, weight: 62.5, meta: "8 × 57.5", href: "#") %>
+    <%= render SetRowComponent.new(number: 4, reps: 6, weight: 60, state: :skipped, meta: "skipped") %>
+    <%= render SetRowComponent.new(number: 5, seconds: 45) %>
+  </div>
+</div>

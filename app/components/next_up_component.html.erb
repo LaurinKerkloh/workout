@@ -1,0 +1,7 @@
+<%= content_tag(@href ? :a : :div, **attributes) do %>
+  <span class="wk-overline"><%= @label %></span>
+  <span class="wk-nextup__target">
+    <%= @target %><% if @unit %><span class="wk-caption"> <%= @unit %></span><% end %>
+  </span>
+  <span class="wk-nextup__name"><%= @name %></span>
+<% end %>

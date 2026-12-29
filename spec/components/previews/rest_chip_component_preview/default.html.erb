@@ -1,0 +1,6 @@
+<div style="display: flex; gap: var(--space-2); flex-wrap: wrap">
+  <%= render RestChipComponent.new(seconds: 90, text: "between sets", href: "#") %>
+  <%= render RestChipComponent.new(seconds: 90) %>
+  <%= render RestChipComponent.new(seconds: 0) %>
+</div>
+<%= render RestChipComponent.new(seconds: 120, text: "rest", line: true) %>

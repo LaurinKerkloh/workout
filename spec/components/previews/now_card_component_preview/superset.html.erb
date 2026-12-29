@@ -1,0 +1,7 @@
+<%= render NowCardComponent.new(name: "Dip", reps: 8) do |card| %>
+  <% card.with_context("Superset A · round 2 of 3", slot: "A2") %>
+  <% card.with_actions do %>
+    <%= render ButtonComponent.new("Adjust reps or weight", icon: :edit, icon_only: true, size: :xl) %>
+    <%= render ButtonComponent.new("Log set", icon: :check, variant: :primary, size: :xl) %>
+  <% end %>
+<% end %>

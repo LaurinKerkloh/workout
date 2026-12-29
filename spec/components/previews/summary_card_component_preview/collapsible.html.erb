@@ -1,0 +1,8 @@
+<%= render SummaryCardComponent.new(title: "Band pull-apart, Goblet squat", caption: "4 sets · tap to expand") do %>
+  <%= render PerformanceCardComponent.new(name: "Band pull-apart", muscles: ["Rear delts"]) do |card| %>
+    <% card.with_set(number: 1, reps: 15) %>
+  <% end %>
+  <%= render PerformanceCardComponent.new(name: "Goblet squat", muscles: ["Quads"]) do |card| %>
+    <% card.with_set(number: 1, reps: 10, weight: 16) %>
+  <% end %>
+<% end %>

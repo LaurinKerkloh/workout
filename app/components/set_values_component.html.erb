@@ -1,0 +1,13 @@
+<span class="wk-set__values">
+  <span>
+    <% if @seconds %>
+      <%= clock(@seconds) %>
+    <% else %>
+      <%= @reps || "–" %><small>reps</small>
+    <% end %>
+  </span>
+  <% if @weight %>
+    <span class="wk-set__x">×</span>
+    <span><%= weight(@weight) %><small>kg</small></span>
+  <% end %>
+</span>

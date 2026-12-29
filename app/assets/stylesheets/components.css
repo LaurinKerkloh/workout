@@ -1,0 +1,149 @@
+/*
+ * Additions to the design system: what its screens do with inline styles, and what its static markup leaves open
+ * (real inputs, the dialog, links). Rules that override the design system have a higher specificity, so they don't
+ * depend on the order the stylesheets load in.
+ */
+
+/* ---------- Helpers ---------- */
+.wk-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wk-plain-heading { margin: 0; font: inherit; }
+.wk-plain-heading.wk-section__name { font: 700 13px/16px var(--font-sans); }
+.wk-plain-heading.wk-overline { font: 700 12px/16px var(--font-sans); }
+.wk-quiet-link { position: relative; color: inherit; text-decoration: none; }
+.wk-quiet-link::after { content: ""; position: absolute; inset: -16px 0; }
+.wk-stat--muted { color: var(--ink-muted); }
+.wk-stat--muted abbr { text-decoration: none; }
+
+/* A link that covers its card; other controls in the card stay above it */
+.wk-cover-link { color: inherit; text-decoration: none; }
+.wk-cover-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.wk .wk-cover-link:focus-visible { outline: none; }
+.wk-cover-link:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wk-perf, .wk-summary { position: relative; }
+:is(.wk-perf, .wk-summary) :is(a, button, form):not(.wk-cover-link) { position: relative; z-index: 1; }
+
+/* ---------- Button ---------- */
+.wk-btn.wk-btn--sm { position: relative; min-height: 40px; padding: 0 var(--space-3); }
+.wk-btn.wk-btn--sm::after { content: ""; position: absolute; inset: calc((40px - var(--tap)) / 2) 0; }
+.wk-btn-form { display: inline-flex; margin: 0; }
+.wk-btn-form--block { display: flex; }
+.wk-btn-form > .wk-btn { flex: 1; }
+.wk-timer__adjust > .wk-btn { min-width: 104px; }
+
+/* ---------- Action bar ---------- */
+.wk-actionbar { position: sticky; bottom: 0; z-index: 2; }
+.wk-actionbar.wk-actionbar { padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); }
+.wk-actionbar > .wk-btn-form { flex: 1; }
+.wk-actionbar.wk-actionbar > :is(.wk-btn--primary, .wk-btn-form--primary) { flex: 2; }
+.wk-actionbar.wk-actionbar > :is(.wk-btn--icon, .wk-btn-form--icon) { flex: none; }
+
+/* ---------- Set row ---------- */
+a.wk-set, a.wk-set__line { color: var(--ink); text-decoration: none; }
+.wk-set__disc { transition: background-color 150ms, color 150ms; }
+.wk-set:is(.wk-set--active, .wk-set--current) .wk-set__meta { color: var(--ink); }
+.wk-set.wk-set--current { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-set--current .wk-set__disc { background: var(--ink); color: var(--surface); box-shadow: none; }
+.wk-set__pair > .wk-set__line { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: var(--space-2); }
+.wk-set__line--up .wk-set__side { color: var(--ink); }
+.wk-set__pair .wk-set__line--skipped .wk-set__values { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.wk-tick.wk-tick--skipped { border: 1.5px dashed var(--line-strong); box-shadow: none; }
+
+/* ---------- Performance card ---------- */
+.wk-perf--highlighted { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-perf__head.wk-perf__head--fixed { grid-template-columns: 1fr auto; }
+button.wk-perf__handle { border: 0; background: none; padding: 2px 0 0; cursor: grab; touch-action: none; }
+button.wk-perf__handle::after { content: ""; position: absolute; inset: -14px; }
+/* A full-size button that takes the height of the name */
+.wk-perf__menu { height: 32px; display: flex; align-items: center; }
+.wk-perf__notes { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+
+/* ---------- Summary card ---------- */
+.wk-card.wk-summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.wk-summary > .numeral { white-space: nowrap; }
+.wk-collapse > summary { cursor: pointer; list-style: none; }
+.wk-collapse > summary::-webkit-details-marker { display: none; }
+.wk-collapse > summary > span > span { display: block; }
+.wk-collapse > summary > .wk-icon { color: var(--ink-muted); transition: transform 150ms; }
+.wk-collapse[open] > summary > .wk-icon { transform: rotate(180deg); }
+.wk-collapse__body { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); }
+
+/* ---------- Superset, round grid ---------- */
+.wk-superset__title.wk-overline { color: var(--ink); }
+.wk-rounds__head { text-align: center; }
+.wk-caption.wk-rounds__now { color: var(--ink); }
+.wk-rounds__cell.wk-rounds__cell--skipped { border: 1.5px dashed var(--line-strong); box-shadow: none; color: var(--ink-muted); text-decoration: line-through; }
+
+/* ---------- Now card ---------- */
+.wk-now__where { display: flex; align-items: center; gap: var(--space-2); }
+.wk-now__where .wk-superset__letter { background: var(--accent); color: var(--on-accent); }
+.wk-now__note { margin-top: var(--space-4); }
+
+/* ---------- Banner, chips, rows ---------- */
+.wk-caption.wk-banner__text { grid-column: 2; color: var(--ink); }
+a.wk-restchip { position: relative; text-decoration: none; }
+a.wk-restchip::after { content: ""; position: absolute; inset: calc((32px - var(--tap)) / 2) 0; }
+.wk-row--highlighted { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+a.wk-nextup { color: var(--ink); text-decoration: none; }
+
+/* ---------- Rest timer ---------- */
+.wk-resttimer { display: flex; flex-direction: column; gap: var(--space-5); }
+.wk-timer__arc { transition: stroke-dashoffset 250ms linear; }
+
+/* ---------- Stepper ---------- */
+input.wk-stepper__value { width: 100%; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); appearance: none; }
+.wk-stepper button { touch-action: manipulation; }
+
+/* ---------- Sheet ---------- */
+.wk-sheet-host { display: contents; }
+dialog.wk-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 480px; max-height: 90dvh; margin: 0 auto; border: 0; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom)); }
+.wk .wk-sheet__title:focus-visible { outline: none; }
+dialog.wk-sheet::backdrop { background: var(--backdrop, rgb(0 0 0 / .55)); }
+:root:has(dialog.wk-sheet:modal) { overflow: hidden; }
+.wk-sheet__close { display: block; width: 100%; margin-top: calc(var(--space-2) * -1); padding: var(--space-2) 0 var(--space-4); border: 0; background: none; cursor: pointer; }
+.wk-sheet__close > .wk-sheet__grab { display: block; margin-bottom: 0; }
+.wk-sheet__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.wk-sheet__title { margin: 2px 0 0; }
+.wk-sheet__body { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
+.wk-sheet__actions { display: flex; gap: var(--space-3); margin-top: var(--space-3); }
+.wk-sheet__actions > * { flex: 1; }
+
+/* ---------- Swap options ---------- */
+.wk-options { min-width: 0; margin: 0; padding: 0; border: 0; }
+.wk-options > legend { padding: 0; }
+label.wk-option { cursor: pointer; }
+.wk-option__name, .wk-option__name + .wk-caption { display: block; }
+input.wk-radio { margin: 0; appearance: none; cursor: pointer; }
+input.wk-radio:checked { box-shadow: inset 0 0 0 7px var(--accent); }
+
+/* ---------- Field ---------- */
+.wk-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.wk-field__label--accent { font: 700 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.wk-input { width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1.5px var(--line-strong); background: var(--surface-raised); color: var(--ink); font: 400 16px/22px var(--font-sans); }
+textarea.wk-input { resize: none; field-sizing: content; min-height: calc(2lh + 2 * var(--space-2)); }
+.wk-input::placeholder { color: var(--ink-muted); opacity: 1; }
+.wk-input[aria-invalid] { box-shadow: inset 0 0 0 2px var(--ink); }
+.wk-field__text { margin: 0; }
+.wk-field__error { display: flex; align-items: center; gap: var(--space-2); font: 600 13px/18px var(--font-sans); }
+.wk-field--checkbox { flex-flow: row wrap; justify-content: space-between; align-items: center; min-height: var(--tap); }
+.wk-field--checkbox > .label { flex: 1; }
+.wk-field--checkbox > .wk-field__text { width: 100%; }
+.wk-checkbox { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+
+/* ---------- Flash ---------- */
+.wk-flash { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: 500 15px/20px var(--font-sans); }
+.wk-flash--alert { box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600; }
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.wk-sheet, dialog.wk-sheet::backdrop { transition: transform 250ms ease-out, opacity 250ms, display 250ms allow-discrete, overlay 250ms allow-discrete; }
+  dialog.wk-sheet:not([open]) { transform: translateY(100%); }
+  dialog.wk-sheet:not([open])::backdrop { opacity: 0; }
+  @starting-style {
+    dialog.wk-sheet[open] { transform: translateY(100%); }
+    dialog.wk-sheet[open]::backdrop { opacity: 0; }
+  }
+  dialog.wk-sheet[data-instant], dialog.wk-sheet[data-instant]::backdrop { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-timer__arc, .wk-set__disc, .wk-collapse > summary > .wk-icon { transition: none; }
+}

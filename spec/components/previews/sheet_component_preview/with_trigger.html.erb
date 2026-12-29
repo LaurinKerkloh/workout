@@ -1,0 +1,7 @@
+<%= render SheetComponent.new(title: "Workout") do |sheet| %>
+  <% sheet.with_trigger do %>
+    <%= render ButtonComponent.new("Workout menu", icon: :more, icon_only: true, data: {action: "sheet#open"}) %>
+  <% end %>
+  <%= render ButtonComponent.new("Copy as new", icon: :copy, block: true) %>
+  <%= render ButtonComponent.new("Delete workout", icon: :trash, variant: :danger, block: true) %>
+<% end %>

@@ -1,0 +1,16 @@
+<%= render PerformanceCardComponent.new(name: "Bench press", href: "#", muscles: ["Chest"], secondary_muscles: ["Triceps", "Front delts"], highlighted: true) do |card| %>
+  <% card.with_handle %>
+  <% card.with_menu do %>
+    <%= render ButtonComponent.new("More", icon: :more, icon_only: true, variant: :ghost) %>
+  <% end %>
+  <% card.with_set(number: 1, reps: 8, weight: 60, meta: "8 × 57.5") %>
+  <% card.with_set(number: 2, reps: 8, weight: 60, meta: "8 × 57.5") %>
+  <% card.with_set(number: 3, reps: 8, weight: 60, meta: "7 × 57.5") %>
+  <% card.with_note(kind: :next, label: "Your note from last time") do %>
+    Go to 60 kg. Pause at the bottom.
+  <% end %>
+  <% card.with_rest(seconds: 120, text: "between sets", href: "#") %>
+  <% card.with_add_set do %>
+    <%= render ButtonComponent.new("Set", icon: :plus, variant: :ghost) %>
+  <% end %>
+<% end %>

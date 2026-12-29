@@ -1,0 +1,22 @@
+<%= tag.section(**attributes) do %>
+  <div class="wk-superset__rail" aria-hidden="true"><span class="wk-superset__letter"><%= @letter %></span></div>
+  <div>
+    <div class="wk-superset__head">
+      <h3 class="wk-plain-heading wk-overline wk-superset__title">
+        <% if @href %>
+          <%= tag.a(title, href: @href, class: "wk-quiet-link") %>
+        <% else %>
+          <%= title %>
+        <% end %>
+      </h3>
+      <% if rest? %>
+        <%= rest %>
+      <% elsif @rest_text %>
+        <span class="wk-caption"><%= @rest_text %></span>
+      <% end %>
+    </div>
+    <% if content.present? %>
+      <div class="wk-superset__body"><%= content %></div>
+    <% end %>
+  </div>
+<% end %>

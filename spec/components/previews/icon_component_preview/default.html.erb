@@ -1,0 +1,5 @@
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4)">
+  <% IconComponent::PATHS.each_key do |name| %>
+    <span class="wk-caption"><%= render IconComponent.new(name) %> <%= name %></span>
+  <% end %>
+</div>

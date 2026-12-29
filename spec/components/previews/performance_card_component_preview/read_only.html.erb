@@ -1,0 +1,4 @@
+<%= render PerformanceCardComponent.new(name: "Bulgarian split squat", muscles: ["Quads", "Glutes"]) do |card| %>
+  <% card.with_set_pair(number: 1, left: {reps: 10, weight: 16, state: :done}, right: {reps: 10, weight: 16, state: :done}) %>
+  <% card.with_set_pair(number: 2, left: {reps: 10, weight: 16, state: :skipped}, right: {reps: 10, weight: 16, state: :skipped}) %>
+<% end %>

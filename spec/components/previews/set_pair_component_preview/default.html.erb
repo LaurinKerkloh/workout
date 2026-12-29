@@ -1,0 +1,10 @@
+<div class="wk-card">
+  <div class="wk-sets">
+    <%= render SetPairComponent.new(number: 1, left: {reps: 10, weight: 16, state: :done}, right: {reps: 10, weight: 16, state: :done}) %>
+    <%= render SetPairComponent.new(number: 2, left: {reps: 9, weight: 16, state: :done}, right: {reps: 10, weight: 16}, state: :active) %>
+    <%= render SetPairComponent.new(number: 3, left: {reps: 9, weight: 16, state: :done}, right: {reps: 10, weight: 16}, state: :current) %>
+    <%= render SetPairComponent.new(number: 4, left: {reps: 10, weight: 16, href: "#"}, right: {reps: 10, weight: 16, href: "#"}) %>
+    <%= render SetPairComponent.new(number: 5, left: {seconds: 30, state: :done}, right: {seconds: 30, state: :skipped}) %>
+    <%= render SetPairComponent.new(number: 6, left: {reps: 10, state: :skipped}, right: {reps: 10, state: :skipped}) %>
+  </div>
+</div>

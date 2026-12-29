@@ -1,0 +1,7 @@
+<% if @method %>
+  <%= button_to(@href, method: @method, params: @params, form: form_attributes, **attributes) { label } %>
+<% elsif @href %>
+  <%= tag.a(label, href: @href, **attributes) %>
+<% else %>
+  <%= tag.button(label, type: @type, **attributes) %>
+<% end %>

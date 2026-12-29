@@ -1,0 +1,13 @@
+<%= tag.div(**attributes) do %>
+  <h2 class="wk-plain-heading wk-section__name">
+    <% if @href %>
+      <%= tag.a(@name, href: @href, class: "wk-quiet-link") %>
+    <% else %>
+      <%= @name %>
+    <% end %>
+  </h2>
+  <span class="wk-section__rule"></span>
+  <% if @count %>
+    <span class="wk-section__count"><%= @count %></span>
+  <% end %>
+<% end %>

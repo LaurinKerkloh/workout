@@ -1,0 +1,13 @@
+<%= tag.div(**attributes) do %>
+  <label class="<%= label_classes %>" for="<%= @id %>"><%= @label %></label>
+  <%= content.presence || control %>
+  <% if @hint %>
+    <p class="wk-caption wk-field__text" id="<%= @id %>_hint"><%= @hint %></p>
+  <% end %>
+  <% if @error %>
+    <p class="wk-field__text wk-field__error" id="<%= @id %>_error">
+      <%= render IconComponent.new(:alert) %>
+      <%= @error %>
+    </p>
+  <% end %>
+<% end %>

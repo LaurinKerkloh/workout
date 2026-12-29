@@ -1,0 +1,7 @@
+<%= render DraftBannerComponent.new do |banner| %>
+  <% banner.with_actions do %>
+    <%= render ButtonComponent.new("Approve", variant: :primary) %>
+    <%= render ButtonComponent.new("Delete draft", variant: :ghost) %>
+  <% end %>
+  Review the exercises, then approve to make it planned. You can still edit after.
+<% end %>

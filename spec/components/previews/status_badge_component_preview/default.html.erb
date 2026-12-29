@@ -1,0 +1,5 @@
+<div style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+  <% StatusBadgeComponent::STATUSES.each_key do |status| %>
+    <%= render StatusBadgeComponent.new(status) %>
+  <% end %>
+</div>

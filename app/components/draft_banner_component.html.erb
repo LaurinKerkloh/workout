@@ -1,0 +1,10 @@
+<%= tag.div(**attributes) do %>
+  <span class="wk-banner__icon"><%= render IconComponent.new(:edit) %></span>
+  <div class="wk-banner__title"><%= @title %></div>
+  <% if content.present? %>
+    <div class="wk-caption wk-banner__text"><%= content %></div>
+  <% end %>
+  <% if actions? %>
+    <div class="wk-banner__actions"><%= actions %></div>
+  <% end %>
+<% end %>

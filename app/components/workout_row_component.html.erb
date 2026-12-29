@@ -1,0 +1,5 @@
+<%= tag.a(href: @href, **attributes) do %>
+  <span class="wk-row__name"><%= @name %></span>
+  <%= render StatusBadgeComponent.new(@status) %>
+  <span class="wk-caption"><%= content.presence || @caption %></span>
+<% end %>
