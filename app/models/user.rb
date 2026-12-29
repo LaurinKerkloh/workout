@@ -1,6 +1,9 @@
 class User < ApplicationRecord
+  MINIMUM_PASSWORD_LENGTH = 8
+
   has_secure_password
   has_many :sessions, dependent: :destroy
 
+  validates :password, length: {minimum: MINIMUM_PASSWORD_LENGTH}, allow_nil: true
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 end

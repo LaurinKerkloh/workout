@@ -3,7 +3,9 @@
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
 # docker build -t workout .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name workout workout
+# docker run -d -p 127.0.0.1:8080:80 -e RAILS_MASTER_KEY=<value from config/master.key> -e APP_HOST=workout.example.com -v workout_storage:/rails/storage --name workout workout
+#
+# The SQLite databases live in /rails/storage: keep it on a volume. The app expects an SSL-terminating proxy in front.
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
@@ -24,7 +26,8 @@ RUN apt-get update -qq && \
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development" \
+    BUNDLE_WITHOUT="development:test" \
+    SOLID_QUEUE_IN_PUMA="true" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Throw-away build stage to reduce size of final image
