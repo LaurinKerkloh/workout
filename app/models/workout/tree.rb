@@ -8,6 +8,15 @@ module Workout::Tree
     scope :with_tree, -> { preload(items: {itemable: ITEMABLES}) }
   end
 
+  class_methods do
+    # An item inside its loaded tree, so that its parent and children need no more queries
+    def tree_item(id)
+      workout = with_tree.find(Item.where(id:).pick(:workout_id) || raise(ActiveRecord::RecordNotFound, "No item #{id}"))
+      workout.top_level_items
+      workout.items.find { it.id == id.to_i }
+    end
+  end
+
   def top_level_items = children_of(nil)
 
   def children_of(item) = tree.fetch(item&.id, [])

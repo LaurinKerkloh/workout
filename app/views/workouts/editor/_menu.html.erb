@@ -1,0 +1,2 @@
+<%# locals: (item:) %>
+<%= render ButtonComponent.new("#{item_name(item)} menu", icon: :more, icon_only: true, variant: :ghost, href: item_path(item)) %>

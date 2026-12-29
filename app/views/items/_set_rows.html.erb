@@ -1,0 +1,11 @@
+<%# locals: (item:, set:) %>
+<% performance = item.performance %>
+<%= tag.div(class: "wk-sets", id: dom_id(item, :set_rows)) do %>
+  <% set_rows(performance, selected: set, meta: last_time(performance)) { edit_item_path(item, set: it) }.each do |kind, arguments| %>
+    <% if kind == :pair %>
+      <%= render SetPairComponent.new(**arguments) %>
+    <% else %>
+      <%= render SetRowComponent.new(**arguments) %>
+    <% end %>
+  <% end %>
+<% end %>

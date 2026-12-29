@@ -1,0 +1,22 @@
+<%# locals: (workout:, added: nil) %>
+<%# target: links in the plan open sheets. Forms need data-turbo-frame="_top", so that an error can reload the page. %>
+<%= turbo_frame_tag "plan", class: "plan", target: "sheet", data: {
+  controller: "reorder plan",
+  action: "turbo:before-morph-attribute->plan#keepOpen"
+} do %>
+  <% if workout.notes %>
+    <p class="wk-caption plan-notes"><%= workout.notes %></p>
+  <% end %>
+  <%= render "workouts/editor/list", parent: nil, items: workout.top_level_items, added: %>
+  <% if workout.top_level_items.empty? %>
+    <div class="plan-empty">
+      <h2 class="heading">Nothing planned yet</h2>
+      <p class="body">Add exercises, or start with a section like Warm-up or Main.</p>
+      <%= render ButtonComponent.new("Add section", icon: :plus, href: new_workout_item_path(workout, type: "section")) %>
+    </div>
+  <% end %>
+  <%= form_with url: "", method: :patch, hidden: true, data: {reorder_target: "form", turbo_frame: "_top"} do |form| %>
+    <%= form.hidden_field :parent_id, id: nil %>
+    <%= form.hidden_field :position, id: nil %>
+  <% end %>
+<% end %>

@@ -1,0 +1,18 @@
+<%# locals: (item:, added: nil) %>
+<%= tag.details(class: "plan-section", id: dom_id(item, :content), open: !starts_collapsed?(item.section)) do %>
+  <summary>
+    <span class="plan-section__head">
+      <%= render "workouts/editor/handle", item: %>
+      <%= render SectionHeaderComponent.new(name: item.section.name, count: item_counts(item)) %>
+      <%= render "workouts/editor/menu", item: %>
+    </span>
+    <span class="wk-card wk-summary plan-section__closed">
+      <span>
+        <span class="label"><%= item.performances.map { it.exercise.name }.join(", ").presence || "No exercises" %></span>
+        <span class="wk-caption"><%= count_of(item.sets_count, "set") %> · tap to expand</span>
+      </span>
+      <%= render IconComponent.new(:chevron_down) %>
+    </span>
+  </summary>
+  <%= render "workouts/editor/list", parent: item, items: item.children, added: %>
+<% end %>

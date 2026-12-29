@@ -1,0 +1,17 @@
+<%# locals: (item:, field:, title:, accent: false) %>
+<%= form_with url: item_path(item), method: :patch, class: "plan-text", data: {
+  controller: "autosave",
+  action: "input->autosave#saveSoon change->autosave#save turbo:before-fetch-request@document->autosave#wait",
+  turbo_frame: "_top"
+} do %>
+  <%= render FieldComponent.new(
+    label: title,
+    name: "item[#{field}]",
+    id: dom_id(item, field),
+    type: :textarea,
+    value: item.performance.public_send(field),
+    accent:,
+    input: {rows: 1, maxlength: 5000}
+  ) %>
+  <p class="plan-steppers__status" role="alert" data-autosave-target="status"></p>
+<% end %>

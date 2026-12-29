@@ -1,0 +1,9 @@
+<%# locals: (item:) %>
+<%= tag.button(
+  render(IconComponent.new(:handle)),
+  type: "button",
+  id: dom_id(item, :handle),
+  class: "wk-perf__handle",
+  aria: {label: "Move #{item_name(item)}"},
+  data: {action: "pointerdown->reorder#start keydown->reorder#step click->reorder#ignore"}
+) %>

@@ -1,0 +1,49 @@
+<%# locals: (workout:, parent:, exercises:) %>
+<% parents = workout.top_level_items.flat_map(&:subtree).reject(&:performance?) %>
+<% selected = parent || workout.top_level_items.select(&:section?).last %>
+<%= render SheetComponent.new(title: "Add exercises", open: true, id: "add_exercises_sheet") do |sheet| %>
+  <% sheet.with_action do %>
+    <%= render ButtonComponent.new("Section", icon: :plus, size: :sm, href: new_workout_item_path(workout, type: "section")) %>
+  <% end %>
+  <%= form_with url: workout_items_path(workout), class: "plan-picker", data: {controller: "picker", action: "formdata->picker#order", turbo_frame: "_top"} do %>
+    <input
+      class="wk-input"
+      type="search"
+      placeholder="Search name or muscle"
+      aria-label="Search exercises"
+      autocomplete="off"
+      enterkeyhint="search"
+      data-picker-target="search"
+      data-action="input->picker#filter keydown.enter->picker#filter:prevent"
+    >
+    <fieldset class="wk-options plan-picker__list">
+      <legend class="wk-hidden">Exercises</legend>
+      <% exercises.each do |exercise| %>
+        <% text = [exercise.name, exercise.exercise_group&.name, *exercise.exercise_muscles.map { it.muscle_group.name }].compact.join(" ") %>
+        <label class="wk-option" data-picker-target="option" data-text="<%= text.downcase %>">
+          <span>
+            <span class="wk-option__name"><%= exercise.name %></span>
+            <span class="wk-caption"><%= exercise_caption(exercise) %></span>
+          </span>
+          <%= check_box_tag "exercise_ids[]", exercise.id, false, id: nil, class: "wk-checkbox", data: {action: "picker#pick", picker_target: "checkbox"} %>
+        </label>
+      <% end %>
+      <p class="plan-hint" data-picker-target="empty" hidden>
+        No match. <%= link_to "Add it to the library", new_exercise_path, data: {turbo_frame: "_top"} %>
+      </p>
+    </fieldset>
+    <div class="plan-picker__foot">
+      <% if parents.any? %>
+        <%= render FieldComponent.new(label: "Add to", name: "parent_id") do %>
+          <%= select_tag "parent_id",
+            options_for_select([["No section", ""], *parents.map { [item_name(it), it.id, {data: {superset: it.superset?}}] }], selected&.id),
+            class: "wk-input", data: {picker_target: "parent", action: "picker#update"} %>
+        <% end %>
+      <% end %>
+      <div class="wk-sheet__actions">
+        <%= render ButtonComponent.new("As superset", type: "submit", name: "type", value: "superset", disabled: true, data: {picker_target: "superset"}) %>
+        <%= render ButtonComponent.new("Add", variant: :primary, type: "submit", name: "type", value: "exercise", disabled: true, data: {picker_target: "submit"}) %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

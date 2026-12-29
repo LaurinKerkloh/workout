@@ -1,0 +1,20 @@
+<% content_for :title, @workout.name %>
+<% turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<% content_for :header do %>
+  <%= render "workouts/header", workout: @workout %>
+<% end %>
+
+<div class="plan-list">
+  <%= render(DraftBannerComponent.new) { @workout.notes || "Review the exercises, then approve to make it planned." } %>
+  <%= render partial: "workouts/review_item", collection: @workout.top_level_items, as: :item %>
+  <% if @workout.top_level_items.empty? %>
+    <p class="plan-hint">This draft has no exercises yet.</p>
+  <% end %>
+</div>
+
+<% content_for :actions do %>
+  <%= render ActionBarComponent.new do %>
+    <%= render ButtonComponent.new("Edit", href: workout_path(@workout, edit: 1)) %>
+    <%= render ButtonComponent.new("Approve as planned", icon: :check, variant: :primary, href: workout_approval_path(@workout), method: :post) %>
+  <% end %>
+<% end %>

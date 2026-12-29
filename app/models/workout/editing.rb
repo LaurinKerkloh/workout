@@ -13,6 +13,10 @@ module Workout::Editing
     end
   end
 
+  def add_exercises!(exercises, parent: nil)
+    transaction { exercises.map { add_exercise!(it, parent:) } }
+  end
+
   def add_section!(name)
     add_item!(Section.new(name:))
   end
@@ -30,7 +34,10 @@ module Workout::Editing
   def add_item!(itemable, parent: nil)
     raise Workout::NotAllowed, "A workout can have at most #{MAX_ITEMS} items" if Item.where(workout: self).count >= MAX_ITEMS
 
-    Item.create!(workout: self, parent_item: parent, itemable:)
+    transaction do
+      itemable.save! # on its own for its validation errors
+      Item.create!(workout: self, parent_item: parent, itemable:)
+    end
   end
 
   def prefilled_sets(exercise)

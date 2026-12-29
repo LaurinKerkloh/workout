@@ -36,6 +36,9 @@ class Workout < ApplicationRecord
     SQL
   end
 
+  # An empty one to fill in the editor
+  def self.plan! = create!(name: "Workout #{Date.current.strftime("%-d %b")}", status: :planned)
+
   def in_progress? = started_at.present? && ended_at.nil?
 
   # Seconds so far, or in total once finished

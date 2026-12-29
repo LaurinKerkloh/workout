@@ -80,6 +80,13 @@ class Performance < ApplicationRecord
     transaction { sets.select(&:planned?).each(&:skip!) }
   end
 
+  # [exercise, its last performance or nil], most recently done first
+  def swap_options
+    variants = exercise.variants.to_a
+    last = self.class.last_by_exercise(variants.map(&:id), before: workout.started_at)
+    variants.sort_by { [-last[it.id]&.workout&.started_at.to_f, it.name] }.map { [it, last[it.id]] }
+  end
+
   def swap_exercise!(new_exercise)
     raise Workout::NotAllowed, "Sets are already logged for #{exercise.name}" if sets.any?(&:done?)
 

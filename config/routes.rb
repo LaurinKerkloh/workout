@@ -5,7 +5,7 @@ Rails.application.routes.draw do
 
   root "workouts#index"
 
-  resources :workouts, only: %i[index show create update destroy] do
+  resources :workouts, except: :new do
     scope module: :workouts do
       resource :approval, only: :create
       resource :copy, only: :create
@@ -16,11 +16,12 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :items, only: %i[edit update destroy] do
+  resources :items, only: %i[show edit update destroy] do
     scope module: :items do
       resource :swap, only: %i[show update]
       resource :position, only: :update
       resource :rest, only: %i[edit update]
+      resource :dissolution, only: :create
       resource :sets, only: %i[create update]
       resource :skip, only: :create
     end

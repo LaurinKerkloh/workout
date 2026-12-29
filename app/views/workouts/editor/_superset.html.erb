@@ -1,0 +1,7 @@
+<%# locals: (item:, added: nil) %>
+<%= render SupersetComponent.new(letter: item.superset_letter, rounds: item.superset.rounds_count) do |superset| %>
+  <% superset.with_handle { render "workouts/editor/handle", item: } %>
+  <% superset.with_rest(seconds: item.superset.rest_between_rounds, href: edit_item_rest_path(item)) %>
+  <% superset.with_menu { render "workouts/editor/menu", item: } %>
+  <%= render "workouts/editor/list", parent: item, items: item.children, added: %>
+<% end %>

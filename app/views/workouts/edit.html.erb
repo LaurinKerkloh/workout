@@ -1,0 +1,24 @@
+<%= turbo_frame_tag "sheet" do %>
+  <%= render SheetComponent.new(title: @workout.name, overline: "Workout", open: true, id: "workout_sheet") do %>
+    <%= form_with model: @workout, class: "app-form", data: {turbo_frame: "_top"} do %>
+      <%= render FieldComponent.new(label: "Name", name: "workout[name]", value: @workout.name, input: {required: true, maxlength: 100, autocomplete: "off"}) %>
+      <%= render FieldComponent.new(label: "Date", name: "workout[scheduled_on]", type: :date, value: @workout.scheduled_on) unless @workout.completed? %>
+      <%= render FieldComponent.new(label: "Notes", name: "workout[notes]", type: :textarea, value: @workout.notes, input: {maxlength: 5000}) %>
+      <%= render ButtonComponent.new("Save", variant: :primary, block: true, type: "submit") %>
+    <% end %>
+    <div class="plan-buttons">
+      <% unless @workout.draft? %>
+        <%= render ButtonComponent.new("Copy as new", icon: :copy, block: true, href: workout_copy_path(@workout), method: :post, data: {turbo_frame: "_top"}) %>
+      <% end %>
+      <%= render ButtonComponent.new(
+        @workout.draft? ? "Delete draft" : "Delete workout",
+        icon: :trash,
+        variant: :danger,
+        block: true,
+        href: workout_path(@workout),
+        method: :delete,
+        data: {turbo_frame: "_top", turbo_confirm: "Delete #{@workout.name}? This can't be undone."}
+      ) %>
+    </div>
+  <% end %>
+<% end %>

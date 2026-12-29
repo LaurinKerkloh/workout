@@ -11,6 +11,7 @@
   <% end %>
 <% else %>
   <%= tag.div(**attributes) do %>
+    <%= leading %>
     <div>
       <% if @href %>
         <%= tag.a(@title, href: @href, class: "label wk-cover-link") %>

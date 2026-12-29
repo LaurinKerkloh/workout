@@ -4,6 +4,7 @@ class Item < ApplicationRecord
 
   TYPES = %w[Section Superset Performance].freeze
   REST_RANGE = 0..3600
+  CHILD_TYPES = {"Section" => %w[Superset Performance], "Superset" => %w[Performance], "Performance" => []}.freeze
 
   belongs_to :workout, inverse_of: :items
   belongs_to :parent_item, class_name: "Item", optional: true
@@ -25,6 +26,10 @@ class Item < ApplicationRecord
 
   def children = workout.children_of(self)
 
+  def siblings = parent_item ? parent_item.children : workout.top_level_items
+
+  def accepts?(item) = CHILD_TYPES.fetch(itemable_type, []).include?(item.itemable_type)
+
   def subtree = [self, *children.flat_map(&:subtree)]
 
   def performances = subtree.filter_map(&:performance)
@@ -42,17 +47,40 @@ class Item < ApplicationRecord
     update!(parent_item: parent, position: position.presence&.to_i || :last)
   end
 
+  # The rests of the item and its itemable, by column name
+  def update_rests!(rests)
+    own, others = rests.to_h.symbolize_keys.partition { |name, _| name == :rest_after_seconds }.map(&:to_h)
+    transaction do
+      update!(own)
+      itemable.update!(others)
+    end
+  end
+
+  # Removes a section or superset but keeps what is in it, in its place
+  def dissolve!
+    raise Workout::NotAllowed, "Only a section or superset can be dissolved" if performance?
+
+    transaction do
+      hand_down_rests
+      children.each.with_index(position) { |child, place| child.reload.move_to!(parent: parent_item, position: place) }
+      reload.destroy!
+    end
+  end
+
   private
+
+  # So that the rests stay roughly what they were
+  def hand_down_rests
+    children.last&.update!(rest_after_seconds:) if superset? || rest_after_seconds.positive?
+    return unless superset?
+
+    performances.select { it.rest_between_sets.zero? }.each { it.update!(rest_between_sets: superset.rest_between_rounds) }
+  end
 
   def nesting_is_allowed
     return unless parent_item
 
-    allowed = case parent_item.itemable_type
-    when "Section" then %w[Superset Performance]
-    when "Superset" then %w[Performance]
-    else []
-    end
-    return if allowed.include?(itemable_type)
+    return if parent_item.accepts?(self)
 
     errors.add(:parent_item, "can't be a #{parent_item.itemable_type.downcase} for a #{itemable_type.to_s.downcase}")
   end

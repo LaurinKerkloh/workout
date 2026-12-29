@@ -1,0 +1,7 @@
+<%= turbo_frame_tag "sheet" do %>
+  <% if @exercises %>
+    <%= render "workouts/items/exercises_sheet", workout: @workout, parent: @parent, exercises: @exercises %>
+  <% else %>
+    <%= render "workouts/items/section_sheet", workout: @workout %>
+  <% end %>
+<% end %>

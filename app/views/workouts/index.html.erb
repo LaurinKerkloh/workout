@@ -1,0 +1,53 @@
+<% content_for :title, "Workouts" %>
+<% content_for :header do %>
+  <div class="app-titlebar">
+    <h1 class="title">Workouts</h1>
+    <div class="plan-titlebar__actions">
+      <%= render ButtonComponent.new("Settings and exercises", icon: :settings, icon_only: true, variant: :ghost, href: settings_path) %>
+      <%= render ButtonComponent.new("New", icon: :plus, href: workouts_path, method: :post) %>
+    </div>
+  </div>
+<% end %>
+
+<% if @overview.empty? %>
+  <div class="plan-empty">
+    <h2 class="heading">No workouts yet</h2>
+    <p class="body">Plan one yourself, or ask Claude for one. What Claude writes shows up here as a draft for you to review.</p>
+    <%= link_to "Look at the exercises", exercises_path %>
+  </div>
+<% end %>
+
+<%= render "workouts/group", title: "In progress", workouts: [@overview.in_progress].compact %>
+<%= render "workouts/group", title: "From Claude", workouts: @overview.drafts %>
+<%= render "workouts/group", title: "Up next", workouts: @overview.planned, highlighted: (@overview.next_up unless @overview.in_progress) %>
+
+<% if @overview.done.any? %>
+  <section class="app-group" aria-labelledby="done-heading">
+    <h2 class="wk-overline" id="done-heading">Done</h2>
+    <%= turbo_frame_tag "done_#{@overview.page}", class: "app-group", target: "_top" do %>
+      <% @overview.done.each do |workout| %>
+        <%= render WorkoutRowComponent.new(name: workout.name, status: :completed, href: workout_path(workout), caption: workout_caption(workout)) %>
+      <% end %>
+      <% if @overview.next_page %>
+        <%= turbo_frame_tag "done_#{@overview.next_page}", class: "app-group", target: "_top" do %>
+          <%= render ButtonComponent.new("Show older", variant: :ghost, block: true, href: root_path(page: @overview.next_page), data: {turbo_frame: "done_#{@overview.next_page}"}) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
+
+<% current, upcoming = @overview.in_progress, @overview.next_up %>
+<% if current || upcoming || @overview.empty? %>
+  <% content_for :actions do %>
+    <%= render ActionBarComponent.new do %>
+      <% if current %>
+        <%= render ButtonComponent.new("Continue #{current.name}", icon: :play, variant: :primary, size: :xl, href: workout_run_path(current)) %>
+      <% elsif upcoming %>
+        <%= render ButtonComponent.new("Start #{upcoming.name}", icon: :play, variant: :primary, size: :xl, href: workout_run_path(upcoming), method: :post) %>
+      <% else %>
+        <%= render ButtonComponent.new("Plan a workout", icon: :plus, variant: :primary, size: :xl, href: workouts_path, method: :post) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
