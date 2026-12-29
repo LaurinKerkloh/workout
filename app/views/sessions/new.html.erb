@@ -11,14 +11,10 @@
   </div>
 
   <%= form_with url: session_path, class: "app-form" do |form| %>
-    <div class="app-field">
-      <%= form.label :email_address, "Email address" %>
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
-    </div>
-    <div class="app-field">
-      <%= form.label :password, "Password" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, size: nil %>
-    </div>
+    <%= render FieldComponent.new(label: "Email address", name: :email_address, type: :email,
+      input: {required: true, autofocus: true, autocomplete: "username"}) %>
+    <%= render FieldComponent.new(label: "Password", name: :password, type: :password,
+      input: {required: true, autocomplete: "current-password", maxlength: 72}) %>
     <%= form.button "Sign in", type: :submit, class: "wk-btn wk-btn--primary wk-btn--xl wk-btn--block" %>
     <%= link_to "Forgot password?", new_password_path, class: "wk-btn wk-btn--ghost" %>
   <% end %>

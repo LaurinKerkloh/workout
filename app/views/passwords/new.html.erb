@@ -7,10 +7,8 @@
   </div>
 
   <%= form_with url: passwords_path, class: "app-form" do |form| %>
-    <div class="app-field">
-      <%= form.label :email_address, "Email address" %>
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username" %>
-    </div>
+    <%= render FieldComponent.new(label: "Email address", name: :email_address, type: :email,
+      input: {required: true, autofocus: true, autocomplete: "username"}) %>
     <%= form.button "Email reset link", type: :submit, class: "wk-btn wk-btn--primary wk-btn--xl wk-btn--block" %>
     <%= link_to "Back to sign in", new_session_path, class: "wk-btn wk-btn--ghost" %>
   <% end %>

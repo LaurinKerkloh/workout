@@ -7,14 +7,10 @@
   </div>
 
   <%= form_with url: password_path(params[:token]), method: :put, class: "app-form" do |form| %>
-    <div class="app-field">
-      <%= form.label :password, "New password" %>
-      <%= form.password_field :password, required: true, autofocus: true, autocomplete: "new-password", minlength: User::MINIMUM_PASSWORD_LENGTH, maxlength: 72, size: nil %>
-    </div>
-    <div class="app-field">
-      <%= form.label :password_confirmation, "Repeat new password" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", minlength: User::MINIMUM_PASSWORD_LENGTH, maxlength: 72, size: nil %>
-    </div>
+    <%= render FieldComponent.new(label: "New password", name: :password, type: :password,
+      input: {required: true, autofocus: true, autocomplete: "new-password", minlength: User::MINIMUM_PASSWORD_LENGTH, maxlength: 72}) %>
+    <%= render FieldComponent.new(label: "Repeat new password", name: :password_confirmation, type: :password,
+      input: {required: true, autocomplete: "new-password", minlength: User::MINIMUM_PASSWORD_LENGTH, maxlength: 72}) %>
     <%= form.button "Save password", type: :submit, class: "wk-btn wk-btn--primary wk-btn--xl wk-btn--block" %>
   <% end %>
 </div>
