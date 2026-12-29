@@ -16,6 +16,23 @@ RSpec.describe "Editing a plan" do
 
   def turbo = {"Accept" => "text/vnd.turbo-stream.html, text/html"}
 
+  it "keeps the reason for the page when a sheet is refused", :aggregate_failures do
+    complete_workout(workout, started_at: 1.hour.ago, minutes: 50)
+    frame edit_item_path(bench)
+    follow_redirect!(headers: {"Turbo-Frame" => "sheet"}) while response.redirect?
+    get workout_path(workout)
+
+    expect(response.body).to include("wk-flash--alert")
+  end
+
+  it "answers a conflict between two tabs with a message", :aggregate_failures do
+    allow_any_instance_of(Performance).to receive(:add_set!).and_raise(ActiveRecord::RecordNotUnique) # rubocop:disable RSpec/AnyInstance
+    post item_sets_path(bench)
+
+    expect(response).to have_http_status(:see_other)
+    expect(flash[:alert]).to include("Try again")
+  end
+
   describe "adding" do
     it "adds exercises in the order they were picked" do
       post workout_items_path(workout), params: {type: "exercise", exercise_ids: [exercises.goblet_squat.id, exercises.back_squat.id]}

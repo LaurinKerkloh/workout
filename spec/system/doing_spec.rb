@@ -83,6 +83,57 @@ RSpec.describe "Doing a workout" do
     expect(page.evaluate_script("localStorage.length")).to eq(0)
   end
 
+  it "keeps typed notes when the session ended before saving", :aggregate_failures do
+    workout = build_workout(performance_of(exercises.dip, {reps: 8}))
+    start(workout)
+    click_button "Log set"
+    fill_in "Next time: Dip", with: "Add 2.5 kg"
+    Session.delete_all
+    click_button "Finish workout"
+
+    expect(page).to have_button("Sign in")
+    expect(page.evaluate_script("localStorage.getItem('finish:#{workout.id}')")).to include("Add 2.5 kg")
+  end
+
+  describe "without a connection" do
+    def offline(value)
+      page.driver.browser.execute_cdp("Network.enable")
+      page.driver.browser.execute_cdp("Network.emulateNetworkConditions", offline: value, latency: 0, downloadThroughput: -1, uploadThroughput: -1)
+    end
+
+    after { offline(false) }
+
+    it "says so, also in a sheet, and works again later", :aggregate_failures do
+      start(build_workout(performance_of(exercises.dip, {reps: 8}, {reps: 8}, rest_between_sets: 0)))
+      offline(true)
+      click_button "Log set"
+      expect(page).to have_css("#flash [role=alert]", text: "No connection")
+
+      offline(false)
+      click_link "Adjust reps or weight"
+      expect(page).to have_css("dialog").and have_no_css("[role=alert]")
+      offline(true)
+      within("dialog") { click_button "Log set" }
+      expect(page).to have_css("dialog [role=alert]", text: "No connection")
+
+      offline(false)
+      within("dialog") { click_button "Log set" }
+      expect(now).to have_text("Set 2 of 2")
+    end
+
+    it "stays on the rest until it is back", :aggregate_failures do
+      start(build_workout(performance_of(exercises.dip, {reps: 8}, {reps: 8}, rest_between_sets: 2)))
+      click_button "Log set"
+      expect(page).to have_css("[role=timer]")
+      offline(true)
+      expect(page).to have_text("Rest is over", normalize_ws: true, wait: 6).or have_css("[role=timer]", text: "0:00")
+      sleep 0.5
+      expect(page).to have_css("[role=timer]", text: "0:00")
+      offline(false)
+      expect(now).to have_text("Set 2 of 2")
+    end
+  end
+
   describe "the rest" do
     let(:workout) { build_workout(performance_of(exercises.dip, {reps: 8}, {reps: 8}, rest_between_sets: rest)) }
     let(:rest) { 3 }

@@ -189,4 +189,14 @@ RSpec.describe "Planning" do
 
     expect(workouts.last_full_body_a.performances.first.reload.next_time_notes).to eq("Try 62.5 kg")
   end
+
+  it "explains why a sheet doesn't open when the workout was completed elsewhere", :aggregate_failures do
+    visit workout_path(workouts.full_body_a)
+    expect(page).to have_css(".plan-item")
+    complete_workout(workouts.full_body_a, started_at: 1.hour.ago, minutes: 50)
+    find("a[href='#{edit_item_path(workouts.full_body_a.performances.first.item)}']", match: :first).click
+
+    expect(page).to have_css("[role=alert]", text: "completed")
+    expect(page).to have_no_text("Content missing")
+  end
 end

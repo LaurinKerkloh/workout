@@ -6,6 +6,7 @@ class Workouts::FinishesController < ApplicationController
 
   def create
     @workout.finish!(notes:)
+    flash[:saved_draft] = "finish:#{@workout.id}"
     if params[:copy]
       redirect_to workout_path(@workout.copy!), notice: "#{@workout.name} is finished. This is the copy for next time.", status: :see_other
     else

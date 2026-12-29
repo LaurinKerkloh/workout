@@ -181,7 +181,8 @@ class WorkoutBuilder
   # Left and right of the same set share a number, a set without side becomes both
   def create_sets(performance, sets, path)
     number = 0
-    taken = performance.exercise.sides
+    all_sides = performance.exercise.sides
+    taken = all_sides
     list(sets, path).each_with_index do |attributes, index|
       set_path = "#{path}[#{index}]"
       fail_at(set_path, "must be an object") unless attributes.is_a?(Hash)
@@ -189,6 +190,7 @@ class WorkoutBuilder
 
       sides = set_sides(attributes, performance.exercise, set_path)
       if taken.intersect?(sides)
+        check_sides(all_sides - taken, "#{path}[#{index - 1}]")
         number += 1
         taken = []
       end
@@ -196,6 +198,11 @@ class WorkoutBuilder
       check_set_limit(number, path)
       sides.each { create_set(performance, attributes, number, it, set_path) }
     end
+    check_sides(all_sides - taken, "#{path}[#{sets.size - 1}]")
+  end
+
+  def check_sides(missing, path)
+    fail_at(path, "needs a set for the #{missing.first} side too") if missing.any?
   end
 
   def set_sides(attributes, exercise, path)

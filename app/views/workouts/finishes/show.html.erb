@@ -31,7 +31,7 @@
 </div>
 
 <%= form_with url: workout_finish_path(@workout), id: "finish", class: "app-group", data: {
-  controller: "draft", draft_key_value: "finish:#{@workout.id}", action: "input->draft#save turbo:submit-end->draft#clear"
+  controller: "draft", draft_key_value: "finish:#{@workout.id}", action: "input->draft#save"
 } do %>
   <h2 class="wk-overline wk-plain-heading">Notes for next time</h2>
   <% @workout.performances.each do |performance| %>

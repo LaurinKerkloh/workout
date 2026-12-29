@@ -4,7 +4,13 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = { url: String }
 
-  go() {
-    window.Turbo.visit(this.urlValue, { action: "replace" })
+  disconnect() {
+    window.removeEventListener("online", this.go)
+  }
+
+  // Without a connection it would end on an error page, so it waits
+  go = () => {
+    if (navigator.onLine) window.Turbo.visit(this.urlValue, { action: "replace" })
+    else window.addEventListener("online", this.go, { once: true })
   }
 }

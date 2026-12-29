@@ -22,11 +22,11 @@ RSpec.describe WorkoutBuilder do
     end
 
     it "numbers the sets of a unilateral exercise by pairs" do
-      sets = [{side: "left", reps: 1}, {side: "right", reps: 2}, {reps: 3}, {side: "left", reps: 4}, {side: "left", reps: 5}]
+      sets = [{side: "left", reps: 1}, {side: "right", reps: 2}, {reps: 3}, {side: "right", reps: 4}, {side: "left", reps: 5}]
       workout = create([performance_of(exercises.pallof_press, *sets)])
 
       expect(workout.sets.map { [it.number, it.side, it.reps] })
-        .to eq([[1, "left", 1], [1, "right", 2], [2, "left", 3], [2, "right", 3], [3, "left", 4], [4, "left", 5]])
+        .to eq([[1, "left", 1], [1, "right", 2], [2, "left", 3], [2, "right", 3], [3, "left", 5], [3, "right", 4]])
     end
 
     it "round-trips through serialize and JSON" do
@@ -50,6 +50,8 @@ RSpec.describe WorkoutBuilder do
   describe "errors" do
     def section(*items) = {type: "section", name: "Main", items:}
 
+    def one_sided(*sets) = performance_of(exercises.pallof_press, *sets)
+
     def bench(set) = performance_of(exercises.bench_press, {reps: 5}, set)
 
     {
@@ -70,6 +72,8 @@ RSpec.describe WorkoutBuilder do
       "a negative weight" => [-> { [bench({reps: 5, weight: -1})] }, /\Aitems\[0\]\.sets\[1\]\.weight: must be in/],
       "a set without reps" => [-> { [bench({weight: 5})] }, "items[0].sets[1].reps: can't be blank"],
       "a side for a bilateral exercise" => [-> { [bench({side: "left", reps: 5})] }, "items[0].sets[1].side: must be both for Bench press"],
+      "a missing last side" => [-> { [one_sided({reps: 5}, {side: "left", reps: 5})] }, "items[0].sets[1]: needs a set for the right side too"],
+      "a missing side in between" => [-> { [one_sided({side: "right", reps: 5}, {reps: 5})] }, "items[0].sets[0]: needs a set for the left side too"],
       "an item that isn't an object" => [-> { ["Bench press"] }, "items[0]: must be an object"],
       "items that aren't a list" => [-> { {type: "section"} }, "items: must be a list"],
       "too many sets" => [-> { [performance_of(exercises.dip, *Array.new(31) { {reps: 1} })] }, "items[0].sets: an exercise can have at most 30 sets"]

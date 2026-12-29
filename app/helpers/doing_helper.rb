@@ -7,8 +7,6 @@ module DoingHelper
     })
   end
 
-  def sets_progress(workout) = "#{workout.done_sets_count} of #{pluralize(workout.sets_count, "set")}"
-
   def progress_segments(workout)
     up = workout.next_step
     workout.blocks.reject { it.sets.empty? }.map do |item|

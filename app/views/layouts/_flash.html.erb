@@ -1,4 +1,10 @@
 <div id="flash" class="app-flash">
   <% if notice %><%= render FlashComponent.new(notice, data: {turbo_temporary: true}) %><% end %>
   <% if alert %><%= render FlashComponent.new(alert, type: :alert, data: {turbo_temporary: true}) %><% end %>
+  <% if flash[:saved_draft] %>
+    <div hidden data-controller="saved-draft" data-saved-draft-key-value="<%= flash[:saved_draft] %>"></div>
+  <% end %>
 </div>
+<template id="connection-alert">
+  <%= render FlashComponent.new("No connection. Check your signal and try again.", type: :alert, data: {connection_alert: true, turbo_temporary: true}) %>
+</template>
