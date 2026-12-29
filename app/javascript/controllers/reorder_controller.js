@@ -89,8 +89,9 @@ export default class extends Controller {
     const { drag } = this
     const top = document.querySelector(".app-top")?.getBoundingClientRect().bottom ?? 0
     const bottom = document.querySelector(".app-actions")?.getBoundingClientRect().top ?? window.innerHeight
-    const above = top + EDGE - drag.y
-    const below = drag.y - (bottom - EDGE)
+    // Only towards the edge the finger moves to: many drags start close to one
+    const above = drag.y < drag.startY ? top + EDGE - drag.y : 0
+    const below = drag.y > drag.startY ? drag.y - (bottom - EDGE) : 0
     const depth = above > 0 ? -above : Math.max(0, below)
     if (depth) {
       const before = window.scrollY

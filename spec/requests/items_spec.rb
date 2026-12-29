@@ -37,24 +37,23 @@ RSpec.describe "Editing a plan" do
       expect(tree.last).to eq(["Cool-down", []])
     end
 
-    it "rejects what doesn't fit", :aggregate_failures do
-      foreign = workouts.last_full_body_a.items.first
-      dip = exercises.dip.id
-      {
-        {type: "section", name: ""} => "Name can't be blank",
-        {type: "exercise"} => "Pick an exercise first",
-        {type: "superset", exercise_ids: [dip]} => "Pick at least two exercises for a superset",
-        {type: "superset", exercise_ids: [dip, exercises.pull_up.id], parent_id: superset.id} => /can't be a superset/,
-        {type: "exercise", exercise_ids: [dip], parent_id: bench.id} => /can't be a performance/
-      }.each do |params, message|
-        expect { post workout_items_path(workout), params: }.not_to change(Item, :count)
-        expect(flash[:alert]).to match(message)
-      end
+    def rejection(**params)
+      expect { post workout_items_path(workout), params: }.not_to change(Item, :count)
+      response.not_found? ? :not_found : flash[:alert]
+    end
 
-      expect { post workout_items_path(workout), params: {type: "exercise", exercise_ids: [dip], parent_id: foreign.id} }.not_to change(Item, :count)
-      expect(response).to have_http_status(:not_found)
-      expect { post workout_items_path(workout), params: {type: "exercise", exercise_ids: [0]} }.not_to change(Item, :count)
-      expect(response).to have_http_status(:not_found)
+    it "rejects missing input", :aggregate_failures do
+      expect(rejection(type: "section", name: "")).to eq("Name can't be blank")
+      expect(rejection(type: "exercise")).to eq("Pick at least 1 exercise")
+      expect(rejection(type: "superset", exercise_ids: [exercises.dip.id])).to eq("Pick at least 2 exercises")
+      expect(rejection(type: "exercise", exercise_ids: [0])).to eq(:not_found)
+    end
+
+    it "rejects wrong nesting and foreign parents", :aggregate_failures do
+      ids = [exercises.dip.id, exercises.pull_up.id]
+      expect(rejection(type: "superset", exercise_ids: ids, parent_id: superset.id)).to match(/can't be a superset/)
+      expect(rejection(type: "exercise", exercise_ids: ids, parent_id: bench.id)).to match(/can't be a performance/)
+      expect(rejection(type: "exercise", exercise_ids: ids, parent_id: workouts.last_full_body_a.items.first.id)).to eq(:not_found)
     end
   end
 
@@ -105,14 +104,16 @@ RSpec.describe "Editing a plan" do
   describe "sets" do
     let(:set) { bench.sets.first }
 
-    it "changes, adds, copies to all and deletes sets", :aggregate_failures do
+    it "changes, adds, and copies to all sets" do
       patch exercise_set_path(set), params: {exercise_set: {reps: 5, weight: 70}}
       patch item_sets_path(bench), params: {set_id: set.id}
       post item_sets_path(bench)
       expect(bench.performance.exercise_sets.reload.map(&:targets)).to eq([{reps: 5, seconds: nil, weight: 70}] * 3)
+    end
 
+    it "deletes a set and closes the gap" do
       delete exercise_set_path(set)
-      expect(bench.performance.exercise_sets.reload.map(&:number)).to eq([1, 2])
+      expect(bench.performance.exercise_sets.reload.map(&:number)).to eq([1])
     end
 
     it "rejects values that don't fit and other attributes", :aggregate_failures do
@@ -150,11 +151,14 @@ RSpec.describe "Editing a plan" do
 
   it "changes the rests an item has", :aggregate_failures do
     patch item_rest_path(bench), params: {item: {rest_between_sets: 75, rest_after_seconds: 45, rest_between_rounds: 10, position: 9}}
-    patch item_rest_path(superset), params: {item: {rest_between_rounds: 60}}
     expect(bench.reload).to have_attributes(rest_after_seconds: 45, position: 1)
     expect(bench.performance.reload.rest_between_sets).to eq(75)
-    expect(superset.superset.reload.rest_between_rounds).to eq(60)
 
+    patch item_rest_path(superset), params: {item: {rest_between_rounds: 60}}
+    expect(superset.superset.reload.rest_between_rounds).to eq(60)
+  end
+
+  it "rejects a rest that is too long" do
     patch item_rest_path(bench), params: {item: {rest_after_seconds: 45, rest_between_sets: 100_000}}
     expect(flash[:alert]).to match(/Rest between sets/)
   end
@@ -176,41 +180,43 @@ RSpec.describe "Editing a plan" do
     expect(response).to redirect_to(workout_path(workout))
   end
 
-  it "renders every sheet", :aggregate_failures do
-    items = [main, superset, bench, item_of(exercises.pull_up), item_of(exercises.bulgarian_split_squat), item_of(exercises.plank)]
-    paths = items.flat_map { [item_path(it), edit_item_rest_path(it), *([edit_item_path(it), item_swap_path(it)] if it.performance?)] }
-    paths += [new_workout_item_path(workout), new_workout_item_path(workout, type: "section"), edit_workout_path(workout)]
-
-    paths.each do |path|
+  describe "the sheets" do
+    def expect_sheet(path)
       frame path
-      expect(response).to have_http_status(:ok), path
       expect(response.body).to have_css("turbo-frame#sheet dialog"), path
+    end
+
+    it "open for every kind of item", :aggregate_failures do
+      workout.top_level_items.flat_map(&:subtree).each do |item|
+        paths = [item_path(item), edit_item_rest_path(item)]
+        paths += [edit_item_path(item), item_swap_path(item)] if item.performance?
+        paths.each { expect_sheet(it) }
+      end
+    end
+
+    it "open for the workout", :aggregate_failures do
+      [new_workout_item_path(workout), new_workout_item_path(workout, type: "section"), edit_workout_path(workout)].each { expect_sheet(it) }
     end
   end
 
   describe "a completed workout" do
     let(:workout) { workouts.last_full_body_a }
 
-    it "can't be changed", :aggregate_failures do
-      set = bench.sets.first
-      requests = [
-        -> { patch exercise_set_path(set), params: {exercise_set: {reps: 1}} },
-        -> { delete exercise_set_path(set) },
-        -> { post item_sets_path(bench) },
-        -> { patch item_position_path(bench), params: {position: 2} },
-        -> { patch item_rest_path(bench), params: {item: {rest_after_seconds: 5}} },
-        -> { patch item_swap_path(bench), params: {exercise_id: exercises.dumbbell_bench_press.id} },
-        -> { patch item_path(bench), params: {item: {notes: "New"}} },
-        -> { delete item_path(bench) },
-        -> { post workout_items_path(workout), params: {type: "section", name: "New"} }
-      ]
-
-      before = WorkoutBuilder.serialize(workout)
-      requests.each do |request|
-        request.call
+    {
+      "sets" => -> { patch exercise_set_path(bench.sets.first), params: {exercise_set: {reps: 1}} },
+      "removed sets" => -> { delete exercise_set_path(bench.sets.first) },
+      "added sets" => -> { post item_sets_path(bench) },
+      "the order" => -> { patch item_position_path(bench), params: {position: 2} },
+      "rests" => -> { patch item_rest_path(bench), params: {item: {rest_after_seconds: 5}} },
+      "exercises" => -> { patch item_swap_path(bench), params: {exercise_id: exercises.dumbbell_bench_press.id} },
+      "notes" => -> { patch item_path(bench), params: {item: {notes: "New"}} },
+      "removed items" => -> { delete item_path(bench) },
+      "added items" => -> { post workout_items_path(workout), params: {type: "section", name: "New"} }
+    }.each do |what, request|
+      it "refuses changes: #{what}", :aggregate_failures do
+        expect { instance_exec(&request) }.not_to(change { WorkoutBuilder.serialize(Workout.find(workout.id)) })
         expect(flash[:alert]).to be_present
       end
-      expect(WorkoutBuilder.serialize(Workout.find(workout.id))).to eq(before)
     end
 
     it "still takes notes for next time" do

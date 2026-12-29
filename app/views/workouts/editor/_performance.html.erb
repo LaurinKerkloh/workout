@@ -3,9 +3,10 @@
 <% exercise = performance.exercise %>
 <% now = item.workout.in_progress? && item.workout.next_step&.performance == performance %>
 <% if item.parent_item&.superset? %>
+  <% done = item.done_sets_count %>
   <%= render SummaryCardComponent.new(
     title: slot_name(performance),
-    caption: last_caption(performance) || exercise_caption(exercise),
+    caption: ("#{done} of #{count_of(item.sets_count, "set")} done" if done.positive?) || last_caption(performance) || exercise_caption(exercise),
     target: sets_target(performance.sets),
     unit: sets_weight(performance.sets),
     href: edit_item_path(item),

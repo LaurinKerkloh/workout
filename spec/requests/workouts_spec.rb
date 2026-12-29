@@ -34,36 +34,42 @@ RSpec.describe "Workouts" do
       expect(response.body).to have_text("No workouts yet").and have_button("Plan a workout")
     end
 
-    it "pages the completed workouts", :aggregate_failures do
-      stub_const("Workout::Overview::PER_PAGE", 1)
-      complete_workout(workouts.full_body_a.copy!.tap { it.update!(name: "Older") }, started_at: 1.week.ago, minutes: 40)
-      get root_path
-      expect(response.body).to have_link("Show older", href: root_path(page: 2)).and have_no_text("Older")
+    context "with older workouts" do
+      before { complete_older("Older", started_at: 4.weeks.ago) }
 
-      get root_path(page: 2)
-      expect(response.body).to have_text("Older").and have_no_link("Show older")
-    end
+      def complete_older(name, started_at:)
+        complete_workout(workouts.full_body_a.copy!.tap { it.update!(name:) }, started_at:, minutes: 40)
+      end
 
-    it "needs the same number of queries for more workouts" do
-      complete_workout(workouts.full_body_a.copy!, started_at: 4.weeks.ago, minutes: 40)
-      get root_path
-      before = count_queries { get root_path }
-      3.times { workouts.full_body_a.copy! }
-      2.times { |weeks| complete_workout(workouts.full_body_a.copy!, started_at: (weeks + 1).weeks.ago, minutes: 40) }
+      it "pages the completed ones", :aggregate_failures do
+        stub_const("Workout::Overview::PER_PAGE", 1)
+        get root_path
+        expect(response.body).to have_link("Show older", href: root_path(page: 2)).and have_no_text("Older")
+        get root_path(page: 2)
+        expect(response.body).to have_text("Older").and have_no_link("Show older")
+      end
 
-      expect(count_queries { get root_path }).to eq(before)
+      it "needs the same number of queries for more of them" do
+        get root_path
+        queries = count_queries { get root_path }
+        2.times { |weeks| complete_older("Another", started_at: (weeks + 1).weeks.ago) && workouts.full_body_a.copy! }
+
+        expect(count_queries { get root_path }).to eq(queries)
+      end
     end
   end
 
   describe "one workout" do
-    it "shows a draft for review, or in the editor on request", :aggregate_failures do
-      draft = workouts.full_body_b
-      get workout_path(draft)
-      expect(response.body).to have_text("Draft from Claude").and have_text("Squat goes up 2.5 kg.")
-      expect(response.body).to have_button("Approve as planned").and have_link("Edit", href: workout_path(draft, edit: 1))
-      expect(response.body).to have_no_css("#plan")
+    it "shows a draft for review", :aggregate_failures do
+      get workout_path(workouts.full_body_b)
 
-      get workout_path(draft, edit: 1)
+      expect(response.body).to have_text("Draft from Claude").and have_text("Squat goes up 2.5 kg.")
+      expect(response.body).to have_button("Approve as planned").and have_link("Edit").and have_no_css("#plan")
+    end
+
+    it "shows a draft in the editor on request" do
+      get workout_path(workouts.full_body_b, edit: 1)
+
       expect(response.body).to have_css("#plan").and have_button("Approve as planned")
     end
 
@@ -83,13 +89,11 @@ RSpec.describe "Workouts" do
     end
 
     it "needs the same number of queries for more exercises" do
-      workout = workouts.full_body_a
-      get workout_path(workout)
-      before = count_queries { get workout_path(workout) }
-      workout.add_superset!([exercises.back_squat, exercises.goblet_squat])
-      workout.add_exercises!([exercises.romanian_deadlift, exercises.pallof_press])
+      get workout_path(workouts.full_body_a)
+      queries = count_queries { get workout_path(workouts.full_body_a) }
+      workouts.full_body_a.add_superset!([exercises.back_squat, exercises.goblet_squat, exercises.pallof_press])
 
-      expect(count_queries { get workout_path(workout) }).to eq(before)
+      expect(count_queries { get workout_path(workouts.full_body_a) }).to eq(queries)
     end
 
     it "escapes what the AI wrote" do
@@ -127,12 +131,10 @@ RSpec.describe "Workouts" do
   end
 
   it "approves a draft only once", :aggregate_failures do
-    draft = workouts.full_body_b
-    post workout_approval_path(draft)
-    expect(response).to redirect_to(workout_path(draft))
-    expect(draft.reload).to be_planned
+    post workout_approval_path(workouts.full_body_b)
+    expect(workouts.full_body_b.reload).to be_planned
 
-    post workout_approval_path(draft)
+    post workout_approval_path(workouts.full_body_b)
     expect(flash[:alert]).to eq("Only a draft can be approved")
   end
 

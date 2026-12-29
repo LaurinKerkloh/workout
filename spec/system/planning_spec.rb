@@ -181,7 +181,7 @@ RSpec.describe "Planning" do
     end
   end
 
-  it "edits the notes for next time in the log" do
+  it "edits the notes for next time in the log", :aggregate_failures do
     visit workout_path(workouts.last_full_body_a)
     first(:field, "Next time").set("Try 62.5 kg")
     click_link "Workout menu"
