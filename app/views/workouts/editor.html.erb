@@ -1,5 +1,9 @@
 <% content_for :title, @workout.name %>
-<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<% turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<% content_for :head do %>
+  <%# A sheet fetched on hover would be out of date after the next change %>
+  <meta name="turbo-prefetch" content="false">
+<% end %>
 <% content_for :header do %>
   <%= render "workouts/editor/header", workout: @workout %>
 <% end %>

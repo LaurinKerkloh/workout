@@ -19,7 +19,8 @@ class SheetComponent < ApplicationComponent
   private
 
   def wrapper_attributes
-    {class: "wk-sheet-host", data: {
+    # The id keeps a morph from turning one sheet into another, whose dialog would then never become modal
+    {id: "#{@id}-host", class: "wk-sheet-host", data: {
       controller: "sheet",
       action: "turbo:before-cache@document->sheet#beforeCache",
       sheet_close_url_value: @close_url

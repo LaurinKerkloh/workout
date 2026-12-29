@@ -38,7 +38,10 @@ module Workout::Editing
   def add_item!(itemable, parent: nil)
     raise Workout::NotAllowed, "A workout can have at most #{MAX_ITEMS} items" if Item.where(workout: self).count >= MAX_ITEMS
 
-    Item.create!(workout: self, parent_item: parent, itemable:)
+    transaction do
+      itemable.save! # on its own for its validation errors
+      Item.create!(workout: self, parent_item: parent, itemable:)
+    end
   end
 
   def prefilled_sets(exercise)
