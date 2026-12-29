@@ -2,3 +2,5 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "reactionview"
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js")
