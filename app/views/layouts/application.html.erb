@@ -41,6 +41,6 @@
       <% end %>
     </div>
 
-    <turbo-frame id="sheet" class="app-sheet" data-controller="sheet-frame" data-action="turbo:frame-load->sheet-frame#open click->sheet-frame#closeOnBackdrop keydown.esc@window->sheet-frame#close turbo:before-cache@document->sheet-frame#close"><%= yield :sheet %></turbo-frame>
+    <turbo-frame id="sheet"></turbo-frame>
   </body>
 </html>

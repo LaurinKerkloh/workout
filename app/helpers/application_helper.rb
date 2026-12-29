@@ -9,12 +9,6 @@ module ApplicationHelper
     Digest::SHA256.hexdigest([Rails.application.importmap.digest(resolver: self), *stylesheets].join("\n")).first(12)
   end
 
-  # A bottom sheet over the current page. Links open it with data-turbo-frame="sheet".
-  # Opened directly by URL, the same view fills the layout's frame instead.
-  def sheet(&)
-    turbo_frame_request? ? turbo_frame_tag("sheet", &) : content_for(:sheet, &)
-  end
-
   def page_title
     [content_for(:title), "Workout"].compact_blank.uniq.join(" · ")
   end

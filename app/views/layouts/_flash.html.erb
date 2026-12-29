@@ -1,12 +1,8 @@
 <div id="flash" class="app-flash">
-  <div role="status">
-    <% if notice.present? %>
-      <p class="app-flash__message" data-turbo-temporary><%= notice %></p>
-    <% end %>
-  </div>
-  <div role="alert">
-    <% if alert.present? %>
-      <p class="app-flash__message app-flash__message--alert" data-turbo-temporary><%= alert %></p>
-    <% end %>
-  </div>
+  <% if notice.present? %>
+    <p class="app-flash__message" role="status" data-turbo-temporary><%= notice %></p>
+  <% end %>
+  <% if alert.present? %>
+    <p class="app-flash__message app-flash__message--alert" role="alert" data-turbo-temporary><%= alert %></p>
+  <% end %>
 </div>
