@@ -36,7 +36,12 @@ Rails.application.configure do
 
   # Set localhost to be used by links generated in mailer templates.
   # devtools' bindev serves each worktree on its own hostname and sets HOST
-  config.action_mailer.default_url_options = ENV["HOST"] ? {host: ENV["HOST"]} : {host: "localhost", port: 3000}
+  if ENV["HOST"]
+    config.hosts << ENV["HOST"]
+    config.action_mailer.default_url_options = {host: ENV["HOST"]}
+  else
+    config.action_mailer.default_url_options = {host: "localhost", port: 3000}
+  end
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
