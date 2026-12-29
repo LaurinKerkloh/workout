@@ -23,7 +23,7 @@ RSpec.describe SetsHelper do
     expect(helper.sets_log(pair)).to eq("9 L/R × 16 kg")
   end
 
-  it "shortens the plan" do
+  it "shortens the plan", :aggregate_failures do
     expect(helper.sets_target(sets(6, 8, 8))).to eq("3 × 6–8")
     expect(helper.sets_target([ExerciseSet.new(number: 1, seconds: 45)])).to eq("1 × 0:45")
     expect(helper.sets_weight(sets(5, 5, weight: 80))).to eq("80 kg")
