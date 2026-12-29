@@ -230,6 +230,14 @@ RSpec.describe "Doing a workout" do
       expect(response.body).to have_css(".wk-nextup", text: "Next up · set 2 of 2").and have_link("Skip rest", href: workout_run_path(workout))
     end
 
+    it "offers notes for all exercises of the round" do
+      workout.sets.take_while { !it.performance.superset_slot }.each(&:log!)
+      workout.sets.select { it.performance.superset_slot && it.number == 1 }.each(&:log!)
+      get workout_rest_path(workout)
+
+      expect(Capybara.string(response.body).all(".plan-text label", visible: :all).map(&:text)).to eq(["Pull-up", "Dip"])
+    end
+
     it "goes to the run screen with nothing to rest from" do
       get workout_rest_path(workout)
 

@@ -155,6 +155,41 @@ RSpec.describe "Doing a workout" do
       expect(now).to have_text("Set 2 of 2")
     end
 
+    it "takes notes and waits for the sheet to close before going on", :aggregate_failures do
+      start(workout)
+      click_button "Log set"
+      click_button "Add note"
+      fill_in "Dip", with: "Add 2.5 kg"
+      expect(page).to have_css("[role=timer]", text: "0:00", wait: 6)
+      sleep 0.5 # it would have moved on by now
+      expect(page).to have_field("Dip", with: "Add 2.5 kg")
+
+      find("dialog").send_keys(:escape)
+      expect(now).to have_text("Set 2 of 2")
+      visit workout_finish_path(workout)
+      expect(page).to have_field("Next time: Dip", with: "Add 2.5 kg")
+    end
+
+    context "with more time" do
+      let(:rest) { 100 }
+
+      it "wins over an older draft on the finish screen", :aggregate_failures do
+        start(workout)
+        click_button "Log set"
+        visit workout_finish_path(workout)
+        fill_in "Next time: Dip", with: "Older"
+        visit workout_rest_path(workout)
+        click_button "Add note"
+        fill_in "Dip", with: "Newer"
+        find("dialog").send_keys(:escape)
+        click_link "Skip rest"
+        expect(now).to have_text("Set 2 of 2")
+
+        visit workout_finish_path(workout)
+        expect(page).to have_field("Next time: Dip", with: "Newer")
+      end
+    end
+
     context "with a phone whose clock is off" do
       let(:rest) { 100 }
 

@@ -1,0 +1,11 @@
+<%# locals: (set:) %>
+<%# All exercises of a superset, because its rest comes after the round %>
+<% performances = set.item.block.performances.select { it.sets.any?(&:done?) } %>
+<%= render SheetComponent.new(title: "Notes for next time") do |sheet| %>
+  <% sheet.with_trigger do %>
+    <%= render ButtonComponent.new("Add note", variant: :ghost, size: :sm, data: {action: "sheet#open"}) %>
+  <% end %>
+  <% performances.each do |performance| %>
+    <%= render "items/text_form", item: performance.item, field: :next_time_notes, title: performance.exercise.name, accent: true %>
+  <% end %>
+<% end %>

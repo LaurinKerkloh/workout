@@ -8,11 +8,15 @@ export default class extends Controller {
 
   connect() {
     const draft = JSON.parse(localStorage.getItem(this.keyValue) ?? "{}")
-    this.fieldTargets.forEach((field) => { field.value = draft[field.name] ?? field.value })
+    this.fieldTargets.forEach((field) => {
+      const { value, from } = draft[field.name] ?? {}
+      // Otherwise the saved text was changed on another screen since, and is newer than the draft
+      if (from === field.defaultValue) field.value = value
+    })
   }
 
   save() {
-    const draft = Object.fromEntries(this.fieldTargets.map((field) => [field.name, field.value]))
+    const draft = Object.fromEntries(this.fieldTargets.map((field) => [field.name, { value: field.value, from: field.defaultValue }]))
     localStorage.setItem(this.keyValue, JSON.stringify(draft))
   }
 }

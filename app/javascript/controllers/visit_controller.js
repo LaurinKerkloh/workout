@@ -8,9 +8,11 @@ export default class extends Controller {
     window.removeEventListener("online", this.go)
   }
 
-  // Without a connection it would end on an error page, so it waits
+  // Waits while a sheet is open, where someone may be typing, and without a connection, which would end on an error page
   go = () => {
-    if (navigator.onLine) window.Turbo.visit(this.urlValue, { action: "replace" })
+    const sheet = document.querySelector("dialog[open]")
+    if (sheet) sheet.addEventListener("close", this.go, { once: true })
+    else if (navigator.onLine) window.Turbo.visit(this.urlValue, { action: "replace" })
     else window.addEventListener("online", this.go, { once: true })
   }
 }
