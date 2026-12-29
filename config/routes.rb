@@ -33,6 +33,10 @@ Rails.application.routes.draw do
 
   resources :exercises, except: :show
 
+  namespace :api, defaults: {format: :json} do
+    resources :workouts, only: %i[index show create update]
+  end
+
   get "up" => "rails/health#show", :as => :rails_health_check
 
   mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
