@@ -1,8 +1,4 @@
 <div id="flash" class="app-flash">
-  <% if notice.present? %>
-    <p class="app-flash__message" role="status" data-turbo-temporary><%= notice %></p>
-  <% end %>
-  <% if alert.present? %>
-    <p class="app-flash__message app-flash__message--alert" role="alert" data-turbo-temporary><%= alert %></p>
-  <% end %>
+  <% if notice %><%= render FlashComponent.new(notice, data: {turbo_temporary: true}) %><% end %>
+  <% if alert %><%= render FlashComponent.new(alert, type: :alert, data: {turbo_temporary: true}) %><% end %>
 </div>
