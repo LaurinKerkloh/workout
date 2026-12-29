@@ -1,7 +1,7 @@
 class Exercise < ApplicationRecord
+  include MuscleRoles
+
   belongs_to :exercise_group, optional: true
-  has_many :exercise_muscles, -> { order(:role, :id) }, dependent: :destroy, inverse_of: :exercise
-  has_many :muscle_groups, through: :exercise_muscles
   has_many :performances, dependent: :restrict_with_error
 
   enum :laterality, {bilateral: "bilateral", unilateral: "unilateral"}, validate: true
@@ -12,14 +12,29 @@ class Exercise < ApplicationRecord
   validates :name, presence: true, uniqueness: {case_sensitive: false}, length: {maximum: 100}
   validates :focus, length: {maximum: 200}
   validates :about, :notes, length: {maximum: 5000}
+  validates :group_name, length: {maximum: 100}
   validates :weighted, inclusion: [true, false]
   validate :set_format_is_fixed_once_used, on: :update
 
   scope :name_contains, ->(text) { where(arel_table[:name].matches("%#{sanitize_sql_like(text)}%", "\\")) }
 
-  def primary_muscles = exercise_muscles.select(&:primary_role?).map(&:muscle_group)
+  # By group, those without one last
+  scope :for_library, -> {
+    left_joins(:exercise_group).preload(:exercise_group, exercise_muscles: :muscle_group)
+      .order(Arel.sql("exercise_groups.id IS NULL, exercise_groups.name COLLATE NOCASE, exercises.name COLLATE NOCASE"))
+  }
 
-  def secondary_muscles = exercise_muscles.select(&:secondary_role?).map(&:muscle_group)
+  def group_name = exercise_group&.name
+
+  # An unknown name makes a new group, saved together with the exercise
+  def group_name=(name)
+    name = name.to_s.squish
+    self.exercise_group = if name.present?
+      ExerciseGroup.find_by("LOWER(name) = LOWER(?)", name) || ExerciseGroup.new(name:)
+    end
+  end
+
+  def used? = persisted? && performances.exists?
 
   # The sides one set of this exercise consists of
   def sides = unilateral? ? %w[left right] : %w[both]
@@ -33,7 +48,7 @@ class Exercise < ApplicationRecord
   # Existing sets are stored per side and as reps or seconds, so they would stop making sense
   def set_format_is_fixed_once_used
     changed = %i[laterality measure].select { attribute_changed?(it) }
-    return if changed.empty? || performances.none?
+    return if changed.empty? || !used?
 
     changed.each { errors.add(it, "can't change once the exercise is used in a workout") }
   end
