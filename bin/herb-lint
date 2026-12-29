@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Same version as the herb gem in Gemfile.lock
+exec npx --yes @herb-tools/linter@0.12.0 "$@"

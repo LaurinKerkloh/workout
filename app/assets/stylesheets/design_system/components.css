@@ -1,0 +1,170 @@
+/* Chalk & Iron — component classes. Values come from tokens.css; nothing here hard-codes a colour. */
+
+.wk, .wk * { box-sizing: border-box; }
+.wk { font-family: var(--font-sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+.wk-num { font-family: var(--font-condensed); font-variant-numeric: tabular-nums; }
+.wk-overline { font: 700 12px/16px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); }
+.wk-caption { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+.wk-icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wk :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Button ---------- */
+.wk-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-5); border-radius: var(--radius-md); border: 0; font: 600 15px/20px var(--font-sans); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.wk-btn--primary { background: var(--accent); color: var(--on-accent); }
+.wk-btn--secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-btn--ghost { background: transparent; color: var(--ink); padding: 0 var(--space-3); }
+.wk-btn--danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
+.wk-btn--rest { background: var(--rest); color: var(--on-rest); }
+.wk-btn--xl { min-height: var(--tap-lg); border-radius: var(--radius-pill); font-size: 18px; padding: 0 var(--space-6); }
+.wk-btn--block { display: flex; width: 100%; }
+.wk-btn--icon { width: var(--tap); padding: 0; }
+.wk-btn[disabled] { opacity: .45; cursor: default; }
+
+/* ---------- Badge ---------- */
+.wk-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font: 700 12px/16px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
+.wk-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.wk-badge--draft { color: var(--draft); box-shadow: inset 0 0 0 1.5px var(--draft); }
+.wk-badge--planned { color: var(--ink-muted); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-badge--live { color: var(--on-accent); background: var(--accent); }
+.wk-badge--completed { color: var(--on-done); background: var(--done); }
+
+/* ---------- Muscle chip ---------- */
+.wk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font: 500 13px/18px var(--font-sans); color: var(--ink); background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--line); }
+.wk-chip--secondary { color: var(--ink-muted); background: transparent; }
+
+/* ---------- Stepper ---------- */
+.wk-stepper { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; height: 56px; border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-stepper button { height: 100%; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; border-radius: var(--radius-md); }
+.wk-stepper__value { text-align: center; font: 600 30px/32px var(--font-condensed); font-variant-numeric: tabular-nums; }
+.wk-stepper__unit { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); margin-left: 2px; }
+.wk-stepper__label { display: block; margin-bottom: 6px; }
+
+/* ---------- Set row ---------- */
+.wk-sets { display: flex; flex-direction: column; }
+.wk-set { display: grid; grid-template-columns: var(--disc) 1fr auto; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
+.wk-set + .wk-set { margin-top: 2px; }
+.wk-set__disc { width: var(--disc); height: var(--disc); border-radius: var(--radius-pill); display: grid; place-items: center; font: 600 17px/1 var(--font-condensed); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
+.wk-set__values { display: flex; align-items: baseline; gap: var(--space-3); font: 600 22px/24px var(--font-condensed); font-variant-numeric: tabular-nums; }
+.wk-set__values small { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); margin-left: 2px; }
+.wk-set__x { color: var(--ink-muted); font-weight: 500; }
+.wk-set__side { font: 700 12px/16px var(--font-sans); letter-spacing: .08em; color: var(--ink-muted); width: 16px; }
+.wk-set__meta { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); text-align: right; }
+.wk-set--done .wk-set__disc { background: var(--done); color: var(--on-done); box-shadow: none; }
+.wk-set--active { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.wk-set--active .wk-set__disc { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.wk-set--skipped .wk-set__values { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.wk-set--skipped .wk-set__disc { border: 1.5px dashed var(--line-strong); box-shadow: none; color: var(--ink-muted); }
+.wk-set--pair { grid-template-columns: var(--disc) 1fr; }
+.wk-set__pair { display: grid; gap: 4px; }
+.wk-set__pair > div { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: var(--space-2); }
+.wk-tick { width: 28px; height: 28px; border-radius: var(--radius-pill); display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink-muted); }
+.wk-tick--done { background: var(--done); color: var(--on-done); box-shadow: none; }
+.wk-tick--active { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.wk-tick .wk-icon { width: 16px; height: 16px; stroke-width: 2.5; }
+
+/* ---------- Performance card ---------- */
+.wk-card { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); }
+.wk-card--draft { outline: 1.5px dashed var(--draft); outline-offset: -1.5px; }
+.wk-perf__head { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: start; }
+.wk-perf__handle { color: var(--ink-muted); padding-top: 2px; }
+.wk-perf__name { font: 600 18px/24px var(--font-sans); margin: 0; }
+.wk-perf__sub { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); align-items: center; }
+.wk-perf__sets { margin-top: var(--space-3); }
+.wk-perf__foot { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-3); gap: var(--space-3); }
+
+/* ---------- Note (last time / next time) ---------- */
+.wk-note { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-raised); font: 400 15px/20px var(--font-sans); }
+.wk-note__icon { color: var(--ink-muted); padding-top: 1px; }
+.wk-note__label { font: 700 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); display: block; margin-bottom: 2px; }
+.wk-note--next .wk-note__icon, .wk-note--next .wk-note__label { color: var(--accent); }
+
+/* ---------- Superset ---------- */
+.wk-superset { display: grid; grid-template-columns: 28px 1fr; gap: 0 var(--space-2); }
+.wk-superset__rail { position: relative; display: flex; justify-content: center; }
+.wk-superset__rail::before { content: ""; position: absolute; top: 28px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--line-strong); }
+.wk-superset__letter { position: relative; width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--ink); color: var(--surface); display: grid; place-items: center; font: 700 15px/1 var(--font-condensed); }
+.wk-superset__head { display: flex; justify-content: space-between; align-items: center; min-height: 28px; margin-bottom: var(--space-2); }
+.wk-superset__body { display: flex; flex-direction: column; gap: var(--space-2); }
+.wk-superset--active .wk-superset__rail::before { background: var(--accent); }
+.wk-superset--active .wk-superset__letter { background: var(--accent); color: var(--on-accent); }
+
+/* Round grid used in the do-view of a superset */
+.wk-rounds { display: grid; gap: 6px; }
+.wk-rounds__row { display: grid; grid-template-columns: 56px repeat(var(--cols, 3), 1fr); gap: 6px; align-items: center; }
+.wk-rounds__cell { height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; font: 600 17px/1 var(--font-condensed); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-rounds__cell--done { background: var(--done); color: var(--on-done); box-shadow: none; }
+.wk-rounds__cell--active { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+/* ---------- Section header ---------- */
+.wk-section { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.wk-section__name { font: 700 13px/16px var(--font-sans); letter-spacing: .1em; text-transform: uppercase; }
+.wk-section__rule { flex: 1; height: 1px; background: var(--line); }
+.wk-section__count { font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+
+/* ---------- Rest chip (planner) ---------- */
+.wk-restchip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--rest-soft); color: var(--ink); font: 600 14px/1 var(--font-sans); border: 0; }
+.wk-restchip .wk-icon { width: 16px; height: 16px; color: var(--rest); }
+.wk-restchip--zero { background: transparent; color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--line); }
+.wk-restline { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.wk-restline::before, .wk-restline::after { content: ""; flex: 1; height: 0; border-top: 1.5px dashed var(--line); }
+
+/* ---------- Now card (doing) ---------- */
+.wk-now { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-4) var(--space-4); box-shadow: inset 0 0 0 2px var(--accent); }
+.wk-now__context { display: flex; justify-content: space-between; align-items: center; }
+.wk-now__name { font: 700 26px/30px var(--font-sans); margin: var(--space-2) 0 0; }
+.wk-now__side { display: inline-flex; gap: 4px; margin-top: var(--space-3); padding: 3px; border-radius: var(--radius-pill); background: var(--surface-raised); }
+.wk-now__side span { min-width: 64px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-pill); font: 700 13px/1 var(--font-sans); letter-spacing: .06em; color: var(--ink-muted); }
+.wk-now__side span[aria-current] { background: var(--ink); color: var(--surface); }
+.wk-now__target { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-5); }
+.wk-now__actions { display: grid; grid-template-columns: var(--tap-lg) 1fr; gap: var(--space-3); margin-top: var(--space-5); }
+
+/* ---------- Rest timer ---------- */
+.wk-timer { position: relative; width: 280px; height: 280px; margin: 0 auto; display: grid; place-items: center; }
+.wk-timer svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.wk-timer__track { fill: none; stroke: var(--rest-soft); stroke-width: 14; }
+.wk-timer__arc { fill: none; stroke: var(--rest); stroke-width: 14; stroke-linecap: round; }
+.wk-timer__time { font: 600 104px/96px var(--font-condensed); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.wk-timer__label { text-align: center; }
+.wk-timer__label .wk-overline { color: var(--rest); }
+.wk-timer__adjust { display: flex; justify-content: center; gap: var(--space-3); }
+
+/* ---------- Next up ---------- */
+.wk-nextup { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
+.wk-nextup__name { font: 600 17px/22px var(--font-sans); }
+.wk-nextup__target { font: 600 22px/24px var(--font-condensed); font-variant-numeric: tabular-nums; grid-row: span 2; }
+
+/* ---------- Progress rail ---------- */
+.wk-progress { display: flex; gap: 3px; height: 6px; }
+.wk-progress > i { flex: var(--n, 1); border-radius: 3px; background: var(--line); }
+.wk-progress > i.is-done { background: var(--done); }
+.wk-progress > i.is-active { background: var(--accent); }
+
+/* ---------- App bar ---------- */
+.wk-appbar { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; min-height: 56px; padding: 0 var(--space-1); }
+.wk-appbar__title { text-align: center; font: 600 15px/20px var(--font-sans); }
+.wk-appbar__title small { display: block; font: 500 13px/18px var(--font-condensed); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- Sheet ---------- */
+.wk-sheet { background: var(--surface-raised); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-2) var(--space-4) var(--space-5); box-shadow: var(--shadow-sheet); }
+.wk-sheet__grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 0 auto var(--space-4); }
+.wk-option { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.wk-option:last-child { border-bottom: 0; }
+.wk-option__name { font: 600 16px/22px var(--font-sans); }
+.wk-radio { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); }
+.wk-radio[aria-checked="true"] { box-shadow: inset 0 0 0 7px var(--accent); }
+
+/* ---------- Workout list item ---------- */
+.wk-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface); text-decoration: none; color: var(--ink); }
+.wk-row__name { font: 600 17px/22px var(--font-sans); }
+.wk-row--draft { outline: 1.5px dashed var(--draft); outline-offset: -1.5px; }
+
+/* ---------- Banner ---------- */
+.wk-banner { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--draft-soft); }
+.wk-banner__icon { color: var(--draft); }
+.wk-banner__title { font: 600 16px/22px var(--font-sans); }
+.wk-banner__actions { grid-column: 2; display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* ---------- Sticky action bar ---------- */
+.wk-actionbar { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-5); background: var(--bg); box-shadow: var(--shadow-sheet); }
+.wk-actionbar > .wk-btn { flex: 1; }

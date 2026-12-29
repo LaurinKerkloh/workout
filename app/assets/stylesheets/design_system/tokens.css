@@ -1,0 +1,143 @@
+/* Workout app design system — generated from tokens.json */
+:root, [data-theme="mocha"] {
+  --bg: #11111b; /* Page background behind every screen. Mocha crust / Latte crust. */
+  --surface: #1e1e2e; /* Cards: performances, sections, the Now card. Mocha base / Latte mantle. */
+  --surface-raised: #313244; /* Steppers, inputs, notes and the bottom sheet. Mocha surface0 / Latte base. */
+  --line: #45475a; /* Hairline dividers between set rows and list items. Decorative only. Catppuccin surface1. */
+  --line-strong: #7f849c; /* Control borders: steppers, secondary buttons, planned set discs. 3:1 or more on surface and surface-raised. Mocha overlay1 / Latte overlay2. */
+  --ink: #cdd6f4; /* Primary text and numerals on bg, surface and surface-raised. Catppuccin text. */
+  --ink-muted: #a6adc8; /* Secondary text: muscles, last-time values, captions, units, on bg, surface and surface-raised (4.5:1 or more). Mocha subtext0 / Latte subtext1 (Latte subtext0 misses 4.5:1 on crust). */
+  --accent: #cba6f7; /* Now: the active set, the primary action, the current progress segment. One accent area per screen. Mocha mauve. In Latte, mauve #8839ef is 4.1:1 on crust, so this is a slightly darkened mauve (4.9:1). */
+  --on-accent: #11111b; /* Text and icons on accent fills. Mocha crust / Latte base. */
+  --accent-soft: #3d3652; /* Ground of the active set row: mauve mixed into the surface. Text on it stays ink. */
+  --rest: #94e2d5; /* Rest only: the timer ring, rest chips, the rest screen label. Mocha teal. In Latte, teal #179299 is 3.3:1, so this is a darkened teal for the small labels. */
+  --on-rest: #11111b; /* Text and icons on rest fills. */
+  --rest-soft: #33414c; /* Ground of the rest chip and the timer track: teal mixed 18% into the surface. Text on it is ink. */
+  --done: var(--ink); /* Done sets: a solid text-coloured disc with a check. Done is shown by fill and check, not by a hue. */
+  --on-done: var(--surface); /* The check and numerals on a done disc. */
+  --draft: #f9e2af; /* Drafts written by the AI: the Draft badge and the dashed outline. Always with the word Draft. Mocha yellow; in Latte a darkened yellow (Latte yellow #df8e1d is 2.4:1). */
+  --draft-soft: #454145; /* Ground of the draft review banner: yellow mixed into the surface. Text on it is ink. */
+  --danger: #f38ba8; /* Destructive actions only, always with the word. Catppuccin red. Not used for skipped sets. Latte red is exact, so it sits at 4.5:1 on base but about 4.2:1 on mantle and crust: put destructive buttons on surface-raised (sheets) in Latte. */
+  --focus: var(--ink); /* Focus ring: 2px solid, 2px offset, in the text colour so it never reads as the mauve accent. 9:1 or more on every surface. */
+  --shadow-sheet: 0 -8px 32px rgba(0,0,0,0.6); /* Bottom sheets and the sticky action bar. Cards are flat. */
+}
+[data-theme="latte"] {
+  --bg: #dce0e8;
+  --surface: #e6e9ef;
+  --surface-raised: #eff1f5;
+  --line: #bcc0cc;
+  --line-strong: #7c7f93;
+  --ink: #4c4f69;
+  --ink-muted: #5c5f77;
+  --accent: #7a2fd6;
+  --on-accent: #eff1f5;
+  --accent-soft: #e5ddf5;
+  --rest: #0e6a6f;
+  --on-rest: #eff1f5;
+  --rest-soft: #c8e0e4;
+  --done: var(--ink);
+  --on-done: var(--surface);
+  --draft: #7a5d00;
+  --draft-soft: #f1e4c6;
+  --danger: #d20f39;
+  --focus: var(--ink);
+  --shadow-sheet: 0 -8px 32px rgba(76,79,105,0.18);
+}
+:root {
+  --space-1: 4px; /* Gap between a numeral and its unit; icon to text. */
+  --space-2: 8px; /* Gap between set rows; chip padding. */
+  --space-3: 12px; /* Gap inside a set row; between chips. */
+  --space-4: 16px; /* Card padding and screen side margins. */
+  --space-5: 24px; /* Gap between items (performances, supersets) in a workout. */
+  --space-6: 32px; /* Gap between sections; above the Now card's action. */
+  --space-7: 48px; /* Top and bottom breathing room on the rest and finish screens. */
+  --radius-sm: 4px; /* Chips, badges, stepper buttons. */
+  --radius-md: 8px; /* Set rows, inputs, buttons. */
+  --radius-lg: 16px; /* Cards, the Now card, the bottom sheet's top corners. */
+  --radius-pill: 999px; /* Set discs, rest chips, the big Log set button. */
+  --tap: 48px; /* Minimum touch target for every control. */
+  --tap-lg: 48px; /* The Log set and Skip rest buttons: hit with a sweaty thumb, mid-set. */
+  --disc: 36px; /* Set number disc in a set row. */
+  --font-sans: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-condensed: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --text-timer: 600 104px/96px var(--font-condensed); /* Rest countdown and the workout clock on the rest screen. Tabular figures. */
+  --text-display: 700 44px/44px var(--font-condensed); /* The target of the active set on the Now card. */
+  --text-numeral-lg: 600 30px/32px var(--font-condensed); /* Stepper values while editing a set. */
+  --text-numeral: 600 22px/24px var(--font-condensed); /* Reps, weight and seconds in set rows. */
+  --text-title: 700 26px/30px var(--font-sans); /* Workout name at the top of a screen. */
+  --text-heading: 600 18px/24px var(--font-sans); /* Exercise names on performance cards. */
+  --text-body: 400 16px/22px var(--font-sans); /* Notes, descriptions, sheet text. */
+  --text-label: 600 15px/20px var(--font-sans); /* Buttons, tabs, list item titles. */
+  --text-caption: 500 13px/18px var(--font-sans); /* Muscles, last-time values, units, timestamps. */
+  --text-overline: 700 12px/16px var(--font-sans); /* Section names and superset labels, set in capitals by the .wk-overline class. */
+}
+.timer {
+  font-family: var(--font-condensed);
+  font-size: 104px;
+  line-height: 96px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.display {
+  font-family: var(--font-condensed);
+  font-size: 44px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.numeral-lg {
+  font-family: var(--font-condensed);
+  font-size: 30px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.numeral {
+  font-family: var(--font-condensed);
+  font-size: 22px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}

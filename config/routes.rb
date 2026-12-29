@@ -1,0 +1,39 @@
+Rails.application.routes.draw do
+  resource :session
+  resources :passwords, param: :token
+
+  root "workouts#index"
+
+  resources :workouts, only: %i[index show create update destroy] do
+    scope module: :workouts do
+      resource :approval, only: :create
+      resource :copy, only: :create
+      resource :run, only: %i[show create]
+      resource :rest, only: :show
+      resource :finish, only: %i[show create]
+      resources :items, only: %i[new create]
+    end
+  end
+
+  resources :items, only: %i[edit update destroy] do
+    scope module: :items do
+      resource :swap, only: %i[show update]
+      resource :position, only: :update
+      resource :rest, only: %i[edit update]
+      resource :sets, only: %i[create update]
+    end
+  end
+
+  resources :exercise_sets, only: %i[update destroy] do
+    scope module: :exercise_sets do
+      resource :log, only: %i[create destroy]
+      resource :skip, only: :create
+    end
+  end
+
+  resources :exercises, except: :show
+
+  get "up" => "rails/health#show", :as => :rails_health_check
+
+  mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
+end
