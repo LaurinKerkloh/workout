@@ -3,12 +3,15 @@
 
 ports:
   web: {}
+  herb: {}
 
 processes:
   web: RUBY_DEBUG_OPEN=true RUBY_DEBUG_LAZY=true bin/rails server --port {port.web}
+  herb: bundle exec herb dev --port {port.herb}
 
 env:
   HOST: "{host}"
+  HERB_DEV_PORT: "{port.herb}"
 
 # Nothing to share with a shell: PORT only matters to the server
 env_files: []
