@@ -1,0 +1,21 @@
+<%# locals: (role:, selected:, errors:) %>
+<% error_id = "#{role}-muscles-error" if errors.any? %>
+<%= tag.fieldset class: "app-muscles", aria: {describedby: error_id} do %>
+  <legend class="wk-caption"><%= role.capitalize %> muscles</legend>
+  <input type="hidden" name="exercise[<%= role %>_muscle_ids][]" value="" autocomplete="off">
+  <div class="app-muscles__options">
+    <% MuscleGroup.order(:id).each do |muscle| %>
+      <label class="app-muscle">
+        <%= check_box_tag "exercise[#{role}_muscle_ids][]", muscle.id, selected.include?(muscle.id),
+          id: "exercise_#{role}_muscle_#{muscle.id}", class: "wk-hidden" %>
+        <%= muscle.name %>
+      </label>
+    <% end %>
+  </div>
+  <% if errors.any? %>
+    <p class="wk-field__text wk-field__error" id="<%= error_id %>">
+      <%= render IconComponent.new(:alert) %>
+      <%= errors.to_sentence %>
+    </p>
+  <% end %>
+<% end %>

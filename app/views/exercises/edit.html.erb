@@ -1,0 +1,14 @@
+<% content_for :title, @exercise.name_in_database %>
+<% content_for :header do %>
+  <%= render AppBarComponent.new(title: @exercise.name_in_database, back_href: exercises_path) %>
+<% end %>
+
+<%= render "exercises/form", exercise: @exercise %>
+
+<% if @exercise.used? %>
+  <p class="wk-caption">Used in a workout, so it can't be deleted.</p>
+<% else %>
+  <%= render ButtonComponent.new("Delete exercise", variant: :danger, icon: :trash, block: true,
+    href: exercise_path(@exercise), method: :delete,
+    data: {turbo_confirm: "Delete #{@exercise.name_in_database}?"}) %>
+<% end %>

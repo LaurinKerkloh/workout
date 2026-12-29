@@ -1,0 +1,36 @@
+<% used = exercise.used? %>
+<% fixed = {hint: ("Can't change, the exercise is used in a workout." if used), input: {disabled: used}} %>
+
+<%= form_with model: exercise, id: "exercise-form", class: "app-form", data: {controller: "muscle-roles", action: "change->muscle-roles#pick"} do %>
+  <%= render FieldComponent.new(label: "Name", name: "exercise[name]", value: exercise.name, error: exercise.errors[:name],
+    input: {required: true, maxlength: 100, autocomplete: "off"}) %>
+  <%= render FieldComponent.new(label: "Exercise group", name: "exercise[group_name]", value: exercise.group_name,
+    error: exercise.errors[:group_name], hint: "Variants you can swap for each other. Pick one or type a new name.",
+    input: {list: "exercise-groups", maxlength: 100, autocomplete: "off"}) %>
+  <datalist id="exercise-groups">
+    <%= options_for_select(ExerciseGroup.order(:name).pluck(:name)) %>
+  </datalist>
+
+  <%= render "exercises/muscles", role: "primary", selected: exercise.primary_muscle_ids, errors: exercise.errors[:primary_muscle_ids] %>
+  <%= render "exercises/muscles", role: "secondary", selected: exercise.secondary_muscle_ids, errors: exercise.errors[:secondary_muscle_ids] %>
+
+  <%= render FieldComponent.new(label: "Sides", name: "exercise[laterality]", value: exercise.laterality, type: :select,
+    options: [["Both together", "bilateral"], ["Left and right separately", "unilateral"]], error: exercise.errors[:laterality], **fixed) %>
+  <%= render FieldComponent.new(label: "Counted in", name: "exercise[measure]", value: exercise.measure, type: :select,
+    options: [["Reps", "reps"], ["Time", "time"]], error: exercise.errors[:measure], **fixed) %>
+  <%= render FieldComponent.new(label: "With weight", name: "exercise[weighted]", value: exercise.weighted, type: :checkbox,
+    error: exercise.errors[:weighted]) %>
+
+  <%= render FieldComponent.new(label: "Focus", name: "exercise[focus]", value: exercise.focus, error: exercise.errors[:focus],
+    hint: "A few words, like core or spine.", input: {maxlength: 200}) %>
+  <%= render FieldComponent.new(label: "About", name: "exercise[about]", value: exercise.about, type: :textarea,
+    error: exercise.errors[:about], hint: "How it's done.", input: {maxlength: 5000}) %>
+  <%= render FieldComponent.new(label: "Notes", name: "exercise[notes]", value: exercise.notes, type: :textarea,
+    error: exercise.errors[:notes], input: {maxlength: 5000}) %>
+<% end %>
+
+<% content_for :actions do %>
+  <%= render ActionBarComponent.new do %>
+    <%= render ButtonComponent.new("Save exercise", variant: :primary, type: :submit, form: "exercise-form") %>
+  <% end %>
+<% end %>

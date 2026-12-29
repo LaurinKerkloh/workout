@@ -1,0 +1,6 @@
+<% content_for :title, "New exercise" %>
+<% content_for :header do %>
+  <%= render AppBarComponent.new(title: "New exercise", back_href: exercises_path) %>
+<% end %>
+
+<%= render "exercises/form", exercise: @exercise %>

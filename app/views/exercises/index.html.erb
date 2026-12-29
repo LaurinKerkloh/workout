@@ -1,0 +1,34 @@
+<% content_for :title, "Exercises" %>
+<% content_for :header do %>
+  <%= render AppBarComponent.new(title: "Exercises", back_href: settings_path) %>
+<% end %>
+
+<%= form_with url: exercises_path, method: :get, role: "search",
+  data: {controller: "autosubmit", action: "input->autosubmit#later", turbo_frame: "exercises", turbo_action: "replace"} do %>
+  <%= render FieldComponent.new(label: "Search by name", name: :name, value: params[:name].to_s, type: :search,
+    input: {autocomplete: "off", enterkeyhint: "search"}) %>
+<% end %>
+
+<%= turbo_frame_tag "exercises", target: "_top", class: "app-library" do %>
+  <% @exercises.group_by(&:group_name).each do |group_name, exercises| %>
+    <section class="app-group">
+      <%= render SectionHeaderComponent.new(name: group_name || "Without group", count: exercises.size) %>
+      <% exercises.each do |exercise| %>
+        <%= link_to edit_exercise_path(exercise), class: "wk-row" do %>
+          <span class="wk-row__name"><%= exercise.name %></span>
+          <%= render IconComponent.new(:edit) %>
+          <span class="wk-caption"><%= muscles_line(exercise) %></span>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+  <% if @exercises.empty? %>
+    <p class="body">No exercises found.</p>
+  <% end %>
+<% end %>
+
+<% content_for :actions do %>
+  <%= render ActionBarComponent.new do %>
+    <%= render ButtonComponent.new("New exercise", variant: :primary, icon: :plus, href: new_exercise_path) %>
+  <% end %>
+<% end %>
