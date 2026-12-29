@@ -1,0 +1,37 @@
+<% in_superset = @item.parent_item&.superset? %>
+<% rest_labels = {
+  rest_between_sets: "Between sets",
+  rest_between_rounds: "Between rounds",
+  rest_after_seconds: in_superset ? "Before the next exercise of the round" : "After #{item_name(@item)}"
+} %>
+<%= turbo_frame_tag "sheet" do %>
+  <%= render SheetComponent.new(title: "Rest", overline: item_name(@item), open: true, id: "rest_sheet") do |sheet| %>
+    <%= form_with url: item_rest_path(@item), method: :patch, class: "app-form", data: {
+      controller: "autosave",
+      action: "change->autosave#save turbo:before-fetch-request@document->autosave#wait",
+      turbo_frame: "_top"
+    } do %>
+      <% PlanHelper::RESTS.fetch(@item.itemable_type).without((:rest_between_sets if in_superset)).each do |rest| %>
+        <%= render StepperComponent.new(
+          name: "item[#{rest}]",
+          label: rest_labels.fetch(rest),
+          value: (rest == :rest_after_seconds) ? @item.rest_after_seconds : @item.itemable.public_send(rest),
+          step: 15,
+          max: Item::REST_RANGE.max,
+          format: :time
+        ) %>
+      <% end %>
+      <p class="plan-steppers__status" role="alert" data-autosave-target="status"></p>
+    <% end %>
+    <% if @item.section? %>
+      <p class="wk-caption">Replaces the rest after the last exercise of the section. At 0:00 that one counts.</p>
+    <% end %>
+    <% sheet.with_actions do %>
+      <% if params[:back] %>
+        <%= render ButtonComponent.new("Done", variant: :primary, href: edit_item_path(@item)) %>
+      <% else %>
+        <%= render ButtonComponent.new("Done", variant: :primary, data: {action: "sheet#close"}) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

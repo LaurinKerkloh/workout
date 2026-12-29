@@ -1,0 +1,2 @@
+<%# locals: (workout:) %>
+<%= render "workouts/header", workout:, back_href: workout.draft? ? workout_path(workout) : root_path %>

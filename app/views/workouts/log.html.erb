@@ -1,0 +1,18 @@
+<% content_for :title, @workout.name %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<% content_for :header do %>
+  <%= render "workouts/header", workout: @workout %>
+<% end %>
+
+<div class="plan-list">
+  <% if @workout.notes %>
+    <p class="wk-caption plan-notes"><%= @workout.notes %></p>
+  <% end %>
+  <%= render partial: "workouts/log_item", collection: @workout.top_level_items, as: :item %>
+</div>
+
+<% content_for :actions do %>
+  <%= render ActionBarComponent.new do %>
+    <%= render ButtonComponent.new("Copy as new", icon: :copy, variant: :primary, href: workout_copy_path(@workout), method: :post) %>
+  <% end %>
+<% end %>

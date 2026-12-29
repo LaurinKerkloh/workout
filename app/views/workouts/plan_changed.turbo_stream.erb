@@ -1,0 +1,12 @@
+<%# locals: (sheet:, item:, set:, added:) %>
+<%= turbo_stream.replace "plan_header", partial: "workouts/editor/header", locals: {workout: @workout}, method: :morph %>
+<%= turbo_stream.replace "plan", partial: "workouts/editor/plan", locals: {workout: @workout, added:}, method: :morph %>
+<%= turbo_stream.replace "plan_actions", partial: "workouts/editor/actions", locals: {workout: @workout}, method: :morph %>
+<% case sheet %>
+<% when :close %>
+  <%= turbo_stream.update "sheet", "" %>
+<% when :sets %>
+  <%= turbo_stream.update "sheet", partial: "items/sets_sheet", locals: {item:, set:}, method: :morph %>
+<% when :rows %>
+  <%= turbo_stream.replace dom_id(item, :set_rows), partial: "items/set_rows", locals: {item:, set:}, method: :morph %>
+<% end %>

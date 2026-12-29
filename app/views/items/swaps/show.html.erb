@@ -1,0 +1,35 @@
+<% performance = @item.performance %>
+<% current = performance.exercise %>
+<% variants = @options.reject { |exercise, _| exercise == current } %>
+<% picked = variants.first&.first %>
+<% overline = ["Swap", current.exercise_group&.name].compact.join(" · ") %>
+<%= turbo_frame_tag "sheet" do %>
+  <% if variants.any? %>
+    <%= render SheetComponent.new(title: "Pick a variant", overline:, open: true, id: "swap_sheet") do %>
+      <%= form_with url: item_swap_path(@item), method: :patch, class: "app-form", data: {controller: "choice", turbo_frame: "_top"} do %>
+        <p class="wk-caption">
+          <% if performance.sets.any? %>Your <%= sets_target(performance.sets).sub(" ×", " #{"set".pluralize(performance.rounds_count)} ×") %> stay.<% end %>
+          Last-time values switch to the new exercise.
+        </p>
+        <fieldset class="wk-options">
+          <legend class="wk-hidden">Variant</legend>
+          <% @options.each do |exercise, last| %>
+            <%= render SwapOptionComponent.new(
+              title: exercise.name,
+              value: exercise.id,
+              caption: swap_caption(exercise, last, current: exercise == current),
+              checked: exercise == picked,
+              data: {action: "choice#update", choice_target: "option", label: exercise == current ? "Keep #{exercise.name}" : "Swap to #{exercise.name}"}
+            ) %>
+          <% end %>
+        </fieldset>
+        <button class="wk-btn wk-btn--primary wk-btn--block plan-wrap" type="submit" data-choice-target="submit">Swap to <%= picked.name %></button>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render SheetComponent.new(title: "No variants", overline:, open: true, id: "swap_sheet") do %>
+      <p class="body">Exercises can be swapped within their group. Put <%= current.name %> in a group with others first.</p>
+      <%= render ButtonComponent.new("Edit exercise", block: true, href: edit_exercise_path(current), data: {turbo_frame: "_top"}) %>
+    <% end %>
+  <% end %>
+<% end %>

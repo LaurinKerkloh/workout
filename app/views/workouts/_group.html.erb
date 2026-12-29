@@ -1,0 +1,15 @@
+<%# locals: (title:, workouts:, highlighted: nil) %>
+<% if workouts.any? %>
+  <section class="app-group" aria-labelledby="<%= title.parameterize %>-heading">
+    <h2 class="wk-overline" id="<%= title.parameterize %>-heading"><%= title %></h2>
+    <% workouts.each do |workout| %>
+      <%= render WorkoutRowComponent.new(
+        name: workout.name,
+        status: workout_status(workout),
+        href: workout_path(workout),
+        caption: workout_caption(workout, estimate: workout == highlighted),
+        highlighted: workout == highlighted
+      ) %>
+    <% end %>
+  </section>
+<% end %>

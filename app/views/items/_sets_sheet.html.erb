@@ -1,0 +1,69 @@
+<%# locals: (item:, set: nil) %>
+<% performance = item.performance %>
+<% exercise = performance.exercise %>
+<% set = performance.sets.find { it.id == set&.id } || performance.sets.find(&:planned?) || performance.sets.first %>
+<% last = performance.last_performance %>
+<%= render SheetComponent.new(title: exercise.name, overline: item_place(item), open: true, id: "sets_sheet") do |sheet| %>
+  <% if performance.sets.none?(&:done?) %>
+    <% sheet.with_action do %>
+      <%= render ButtonComponent.new("Swap", icon: :swap, size: :sm, href: item_swap_path(item, back: 1)) %>
+    <% end %>
+  <% end %>
+
+  <% if last %>
+    <%= render NoteComponent.new(kind: :last, label: "Last time · #{day(last.workout.started_at)}") do %>
+      <%= sets_log(last.sets) %>.<% if last.next_time_notes %> “<%= last.next_time_notes %>”<% end %>
+    <% end %>
+  <% end %>
+
+  <%= render "items/set_rows", item:, set: %>
+
+  <% if set %>
+    <%= form_with url: exercise_set_path(set), method: :patch, id: dom_id(set, :form), class: "plan-steppers", data: {
+      controller: "autosave",
+      action: "change->autosave#save turbo:before-fetch-request@document->autosave#wait",
+      turbo_frame: "_top"
+    } do %>
+      <% suffix = ["set #{set.number}", (set.side unless set.both_side?)].compact.join(" ") %>
+      <% if exercise.measured_by_time? %>
+        <%= render StepperComponent.new(name: "exercise_set[seconds]", label: "Time · #{suffix}", value: set.seconds, step: 5, min: 5, max: 36_000, format: :time) %>
+      <% else %>
+        <%= render StepperComponent.new(name: "exercise_set[reps]", label: "Reps · #{suffix}", value: set.reps, min: 1, max: 1000) %>
+      <% end %>
+      <% if exercise.weighted? %>
+        <%= render StepperComponent.new(name: "exercise_set[weight]", label: "Weight · kg", value: set.weight, step: 2.5, max: 2000) %>
+      <% end %>
+      <p class="plan-steppers__status" role="alert" data-autosave-target="status"></p>
+    <% end %>
+  <% end %>
+
+  <div class="plan-row">
+    <% if set %>
+      <%= render ButtonComponent.new(
+        "Delete set #{set.number}",
+        size: :sm,
+        variant: :danger,
+        href: exercise_set_path(set),
+        method: :delete,
+        data: {turbo_confirm: "Delete set #{set.number} of #{exercise.name}?", turbo_frame: "_top"}
+      ) %>
+    <% end %>
+    <%= render ButtonComponent.new("Add set", icon: :plus, variant: :ghost, href: item_sets_path(item), method: :post, params: {sheet: 1}, data: {turbo_frame: "_top"}) %>
+  </div>
+  <div class="plan-row">
+    <% if item.parent_item&.superset? %>
+      <%= render RestChipComponent.new(seconds: item.rest_after_seconds, text: "rest after", href: edit_item_rest_path(item, back: 1)) %>
+    <% else %>
+      <%= render RestChipComponent.new(seconds: performance.rest_between_sets, text: "between sets", href: edit_item_rest_path(item, back: 1)) %>
+    <% end %>
+  </div>
+
+  <%= render "items/text_form", item:, field: :notes, title: "Notes for this workout" %>
+
+  <% sheet.with_actions do %>
+    <% if performance.sets.many? %>
+      <%= render ButtonComponent.new("Apply to all sets", href: item_sets_path(item), method: :patch, params: {set_id: set.id}, data: {turbo_frame: "_top"}) %>
+    <% end %>
+    <%= render ButtonComponent.new("Done", variant: :primary, data: {action: "sheet#close"}) %>
+  <% end %>
+<% end %>

@@ -13,11 +13,19 @@ module Workout::Editing
     end
   end
 
+  def add_exercises!(exercises, parent: nil)
+    raise Workout::NotAllowed, "Pick an exercise first" if exercises.empty?
+
+    transaction { exercises.map { add_exercise!(it, parent:) } }
+  end
+
   def add_section!(name)
     add_item!(Section.new(name:))
   end
 
   def add_superset!(exercises, parent: nil)
+    raise Workout::NotAllowed, "Pick at least two exercises for a superset" unless exercises.many?
+
     transaction do
       item = add_item!(Superset.new(rest_between_rounds: DEFAULT_REST_BETWEEN_ROUNDS), parent:)
       exercises.each { add_exercise!(it, parent: item) }

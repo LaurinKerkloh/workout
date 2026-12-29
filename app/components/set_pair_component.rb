@@ -1,6 +1,6 @@
 # A unilateral set: one number, a line per side. Each side is a hash with reps:/seconds:, weight:, state:
 # (:planned, :done or :skipped) and optionally href:. `state` :active or :current highlights the pair and its first
-# planned side; a pair without planned sides shows as done or skipped by itself.
+# planned side, or `side` (:left or :right) if given; a pair without planned sides shows as done or skipped by itself.
 class SetPairComponent < ApplicationComponent
   STATES = %i[planned active current].freeze
   SIDE_STATES = %i[planned done skipped].freeze
@@ -16,11 +16,12 @@ class SetPairComponent < ApplicationComponent
     def skipped? = state == :skipped
   end
 
-  def initialize(number:, left:, right:, state: :planned, **html)
+  def initialize(number:, left:, right:, state: :planned, side: nil, **html)
     raise ArgumentError, "unknown state #{state.inspect}" unless STATES.include?(state)
 
     @number = number
     @state = state
+    @side = side
     @left = left
     @right = right
     @html = html
@@ -30,7 +31,7 @@ class SetPairComponent < ApplicationComponent
 
   def sides
     @sides ||= begin
-      up = {left: @left, right: @right}.find { |_, side| side.fetch(:state, :planned) == :planned }&.first
+      up = @side || {left: @left, right: @right}.find { |_, side| side.fetch(:state, :planned) == :planned }&.first
       {left: @left, right: @right}.map do |key, side|
         state = side.fetch(:state, :planned)
         raise ArgumentError, "unknown state #{state.inspect}" unless SIDE_STATES.include?(state)

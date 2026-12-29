@@ -1,0 +1,41 @@
+<%# locals: (item:) %>
+<% performance = item.performance %>
+<% exercise = performance.exercise %>
+<% now = item.workout.in_progress? && item.workout.next_step&.performance == performance %>
+<% if item.parent_item&.superset? %>
+  <%= render SummaryCardComponent.new(
+    title: slot_name(performance),
+    caption: last_caption(performance) || exercise_caption(exercise),
+    target: sets_target(performance.sets),
+    unit: sets_weight(performance.sets),
+    href: edit_item_path(item),
+    class: ("wk-perf--highlighted" if now)
+  ) do |card| %>
+    <% card.with_leading { render "workouts/editor/handle", item: } %>
+    <% card.with_trailing { render "workouts/editor/menu", item: } %>
+  <% end %>
+<% else %>
+  <%= render PerformanceCardComponent.new(
+    name: exercise.name,
+    href: edit_item_path(item),
+    muscles: exercise.primary_muscles.map(&:name),
+    secondary_muscles: exercise.secondary_muscles.map(&:name),
+    highlighted: now
+  ) do |card| %>
+    <% card.with_handle(id: dom_id(item, :handle), data: {action: "pointerdown->reorder#start keydown->reorder#step click->reorder#ignore"}) %>
+    <% card.with_menu { render "workouts/editor/menu", item: } %>
+    <% set_rows(performance, meta: last_time(performance)) { edit_item_path(item, set: it) }.each do |kind, arguments| %>
+      <% (kind == :pair) ? card.with_set_pair(**arguments) : card.with_set(**arguments) %>
+    <% end %>
+    <% if (note = performance.last_performance&.next_time_notes) %>
+      <% card.with_note(kind: :next, label: "Your note from last time") { note } %>
+    <% end %>
+    <% if performance.notes %>
+      <% card.with_note(kind: :last, label: "Notes") { performance.notes } %>
+    <% end %>
+    <% card.with_rest(seconds: performance.rest_between_sets, text: "between sets", href: edit_item_rest_path(item)) %>
+    <% card.with_add_set do %>
+      <%= render ButtonComponent.new("Set", icon: :plus, variant: :ghost, href: item_sets_path(item), method: :post, aria: {label: "Add set to #{exercise.name}"}, data: {turbo_frame: "_top"}) %>
+    <% end %>
+  <% end %>
+<% end %>

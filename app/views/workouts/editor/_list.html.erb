@@ -1,0 +1,31 @@
+<%# locals: (parent:, items:, added: nil) %>
+<%= tag.div(class: "plan-list", id: (dom_id(parent, :list) if parent), data: {
+  reorder_target: "list",
+  parent_id: parent&.id,
+  accepts: parent ? Item::CHILD_TYPES.fetch(parent.itemable_type).join(" ") : Item::TYPES.join(" ")
+}) do %>
+  <% items.each do |item| %>
+    <%= tag.div(class: ["plan-item", "plan-item--#{item.itemable_type.downcase}"], id: dom_id(item), data: {
+      controller: ("reveal" if item.id == added&.id),
+      reorder_target: "item",
+      type: item.itemable_type,
+      name: item_name(item),
+      url: item_position_path(item)
+    }) do %>
+      <% if item.section? %>
+        <%= render "workouts/editor/section", item:, added: %>
+      <% elsif item.superset? %>
+        <%= render "workouts/editor/superset", item:, added: %>
+      <% else %>
+        <%= render "workouts/editor/performance", item: %>
+      <% end %>
+      <% rest_item, seconds = rest_after(item) unless item.section? %>
+      <% if rest_item && (seconds.positive? || !item.parent_item&.superset?) %>
+        <%= render RestChipComponent.new(seconds:, text: "rest", line: true, href: edit_item_rest_path(rest_item)) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if items.empty? && parent %>
+    <%= link_to "Add exercises", new_workout_item_path(parent.workout, parent_id: parent.id), class: "plan-placeholder" %>
+  <% end %>
+<% end %>

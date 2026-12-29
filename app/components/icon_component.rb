@@ -16,6 +16,7 @@ class IconComponent < ApplicationComponent
     more: '<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3"/>',
     play: '<path d="M7 4l12 8-12 8z"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
     skip: '<path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/>',
     swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
     timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',

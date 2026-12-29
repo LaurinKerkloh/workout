@@ -1,0 +1,20 @@
+<%# locals: (item:) %>
+<% if item.section? %>
+  <%= render SectionHeaderComponent.new(name: item.section.name, count: item_counts(item)) %>
+  <%= render partial: "workouts/log_item", collection: item.children, as: :item %>
+<% elsif item.superset? %>
+  <%= render SupersetComponent.new(letter: item.superset_letter, rounds: item.superset.rounds_count) do %>
+    <%= render partial: "workouts/log_item", collection: item.children, as: :item %>
+  <% end %>
+<% else %>
+  <% performance = item.performance %>
+  <%= render PerformanceCardComponent.new(name: slot_name(performance)) do |card| %>
+    <% set_rows(performance, meta: ->(set) { set.skipped? ? "skipped" : set.completed_at&.strftime("%H:%M") }).each do |kind, arguments| %>
+      <% (kind == :pair) ? card.with_set_pair(**arguments) : card.with_set(**arguments) %>
+    <% end %>
+    <% if performance.notes %>
+      <% card.with_note(kind: :last, label: "Notes") { performance.notes } %>
+    <% end %>
+    <%= render "items/text_form", item:, field: :next_time_notes, title: "Next time", accent: true %>
+  <% end %>
+<% end %>

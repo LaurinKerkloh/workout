@@ -1,6 +1,7 @@
 # A one-line card: an exercise in the draft review or a superset, or a collapsed group. `trailing` is the text on the
-# right. With a block it becomes a <details> that opens to show the block.
+# right, `leading` goes before the title. With a block it becomes a <details> that opens to show the block.
 class SummaryCardComponent < ApplicationComponent
+  renders_one :leading
   renders_one :trailing
 
   def initialize(title:, caption: nil, target: nil, unit: nil, href: nil, open: false, **html)

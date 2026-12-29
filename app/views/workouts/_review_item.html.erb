@@ -1,0 +1,27 @@
+<%# locals: (item:) %>
+<% if item.section? %>
+  <%= render SectionHeaderComponent.new(name: item.section.name, count: item_counts(item)) %>
+  <%= render partial: "workouts/review_item", collection: item.children, as: :item %>
+<% elsif item.superset? %>
+  <%= render SupersetComponent.new(
+    letter: item.superset_letter,
+    rounds: item.superset.rounds_count,
+    rest_text: (rest = item.superset.rest_between_rounds).positive? ? "#{clock(rest)} between" : "No rest"
+  ) do %>
+    <%= render partial: "workouts/review_item", collection: item.children, as: :item %>
+  <% end %>
+<% else %>
+  <% performance = item.performance %>
+  <%= render SummaryCardComponent.new(
+    title: slot_name(performance),
+    caption: last_caption(performance) || exercise_caption(performance.exercise),
+    target: sets_target(performance.sets),
+    unit: sets_weight(performance.sets)
+  ) %>
+<% end %>
+<% unless item.parent_item&.superset? || item.section? %>
+  <% _, seconds = rest_after(item) %>
+  <% if seconds&.positive? %>
+    <%= render RestChipComponent.new(seconds:, text: "rest", line: true) %>
+  <% end %>
+<% end %>

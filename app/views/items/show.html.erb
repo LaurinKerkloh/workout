@@ -1,0 +1,60 @@
+<% siblings = @item.siblings %>
+<% place = siblings.index(@item) + 1 %>
+<% to_top = {turbo_frame: "_top"} %>
+<%= turbo_frame_tag "sheet" do %>
+  <%= render SheetComponent.new(title: item_name(@item), overline: @item.itemable_type.sub("Performance", "Exercise"), open: true, id: "item_sheet") do %>
+    <% if @item.section? %>
+      <%= form_with url: item_path(@item), method: :patch, class: "plan-rename", data: to_top do %>
+        <%= render FieldComponent.new(label: "Name", name: "item[name]", value: @item.section.name, input: {required: true, maxlength: 100, autocomplete: "off"}) %>
+        <%= render ButtonComponent.new("Rename", type: "submit") %>
+      <% end %>
+    <% end %>
+
+    <div class="plan-menu">
+      <% if @item.performance? %>
+        <%= render ButtonComponent.new("Edit sets and notes", icon: :edit, variant: :ghost, block: true, href: edit_item_path(@item)) %>
+        <% if @item.done_sets_count.zero? %>
+          <%= render ButtonComponent.new("Swap exercise", icon: :swap, variant: :ghost, block: true, href: item_swap_path(@item)) %>
+        <% end %>
+      <% else %>
+        <%= render ButtonComponent.new("Add exercises here", icon: :plus, variant: :ghost, block: true, href: new_workout_item_path(@item.workout, parent_id: @item.id)) %>
+      <% end %>
+      <%= render ButtonComponent.new("Rest", icon: :timer, variant: :ghost, block: true, href: edit_item_rest_path(@item)) %>
+      <% if place > 1 %>
+        <%= render ButtonComponent.new("Move up", icon: :chevron_up, variant: :ghost, block: true, href: item_position_path(@item), method: :patch, params: {parent_id: @item.parent_item_id, position: place - 1}, data: to_top) %>
+      <% end %>
+      <% if place < siblings.size %>
+        <%= render ButtonComponent.new("Move down", icon: :chevron_down, variant: :ghost, block: true, href: item_position_path(@item), method: :patch, params: {parent_id: @item.parent_item_id, position: place + 1}, data: to_top) %>
+      <% end %>
+    </div>
+
+    <% if (targets = move_targets(@item)).any? %>
+      <div class="wk-overline">Move to</div>
+      <div class="plan-quick">
+        <% targets.each do |target_label, parent, position| %>
+          <%= render ButtonComponent.new(target_label, size: :sm, href: item_position_path(@item), method: :patch, params: {parent_id: parent&.id, position:}, data: to_top) %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="plan-buttons">
+      <% if @item.performance? %>
+        <%= render ButtonComponent.new("Remove exercise", icon: :trash, variant: :danger, block: true, href: item_path(@item), method: :delete, data: {turbo_confirm: "Remove #{item_name(@item)} and its sets?", **to_top}) %>
+      <% else %>
+        <% kind = @item.itemable_type.downcase %>
+        <% if @item.children.any? %>
+          <%= render ButtonComponent.new("Dissolve #{kind}, keep exercises", block: true, href: item_dissolution_path(@item), method: :post, data: to_top) %>
+        <% end %>
+        <%= render ButtonComponent.new(
+          "Delete #{kind}",
+          icon: :trash,
+          variant: :danger,
+          block: true,
+          href: item_path(@item),
+          method: :delete,
+          data: {turbo_confirm: "Delete #{item_name(@item)} with #{count_of(@item.performances.size, "exercise")}?", **to_top}
+        ) %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,16 @@
+<%# locals: (workout:) %>
+<% add_path = new_workout_item_path(workout) %>
+<%= render ActionBarComponent.new(id: "plan_actions") do %>
+  <% if workout.sets_count.zero? && !workout.in_progress? %>
+    <%= render ButtonComponent.new("Add exercises", icon: :plus, variant: :primary, href: add_path, data: {turbo_frame: "sheet"}) %>
+  <% else %>
+    <%= render ButtonComponent.new("Add exercise or section", icon: :plus, icon_only: true, href: add_path, data: {turbo_frame: "sheet"}) %>
+    <% if workout.draft? %>
+      <%= render ButtonComponent.new("Approve as planned", icon: :check, variant: :primary, href: workout_approval_path(workout), method: :post) %>
+    <% elsif workout.in_progress? %>
+      <%= render ButtonComponent.new("Continue", icon: :play, variant: :primary, href: workout_run_path(workout)) %>
+    <% else %>
+      <%= render ButtonComponent.new("Start workout", icon: :play, variant: :primary, href: workout_run_path(workout), method: :post) %>
+    <% end %>
+  <% end %>
+<% end %>

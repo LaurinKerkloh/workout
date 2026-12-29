@@ -1,0 +1,13 @@
+<%# locals: (workout:) %>
+<%= render SheetComponent.new(title: "New section", open: true, id: "add_section_sheet") do %>
+  <div class="plan-quick">
+    <% %w[Warm-up Main Finisher].each do |name| %>
+      <%= render ButtonComponent.new(name, href: workout_items_path(workout), method: :post, params: {type: "section", name:}, data: {turbo_frame: "_top"}) %>
+    <% end %>
+  </div>
+  <%= form_with url: workout_items_path(workout), class: "app-form", data: {turbo_frame: "_top"} do |form| %>
+    <%= form.hidden_field :type, value: "section", id: nil %>
+    <%= render FieldComponent.new(label: "Or another name", name: "name", input: {required: true, maxlength: 100, autocomplete: "off"}) %>
+    <%= render ButtonComponent.new("Add section", variant: :primary, block: true, type: "submit") %>
+  <% end %>
+<% end %>

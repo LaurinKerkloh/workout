@@ -24,6 +24,9 @@ class Exercise < ApplicationRecord
   # The sides one set of this exercise consists of
   def sides = unilateral? ? %w[left right] : %w[both]
 
+  # The exercises it can be swapped for, and itself
+  def variants = Exercise.where(id:).or(Exercise.where(exercise_group_id: exercise_group_id || []))
+
   def default_targets(reps: 8)
     measured_by_time? ? {reps: nil, seconds: 30} : {reps:, seconds: nil}
   end

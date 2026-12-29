@@ -1,0 +1,6 @@
+<%# locals: (workout:, back_href: root_path) %>
+<%= render AppBarComponent.new(title: workout.name, subtitle: workout_subtitle(workout), back_href:, id: "plan_header") do |bar| %>
+  <% bar.with_action do %>
+    <%= render ButtonComponent.new("Workout menu", icon: :more, icon_only: true, variant: :ghost, href: edit_workout_path(workout), data: {turbo_frame: "sheet"}) %>
+  <% end %>
+<% end %>
