@@ -2,7 +2,7 @@
   <span class="wk-set__disc"><span class="wk-hidden">Set</span> <%= @number %></span>
   <div class="wk-set__pair">
     <% sides.each do |side| %>
-      <%= content_tag(side.href ? :a : :div, href: side.href, class: side_classes(side)) do %>
+      <%= content_tag(side.href ? :a : :div, href: side.href, data: side.data, class: side_classes(side)) do %>
         <span class="wk-set__side" aria-hidden="true"><%= side.letter %></span>
         <span class="wk-hidden">
           <%= side.name %><% if side.done? %>, done<% elsif side.skipped? %>, skipped<% elsif side.up %>, now<% end %>:

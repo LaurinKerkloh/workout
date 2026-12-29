@@ -1,14 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 import { formatClock } from "lib/clock"
+import { serverClock } from "lib/server_clock"
 
 // Counts down to an absolute time, so a phone that slept through the rest shows the right value when it wakes up.
 export default class extends Controller {
   static targets = ["time", "total", "arc", "status"]
-  static values = { endsAt: Number, seconds: Number, key: String } // endsAt in ms since the epoch
+  // endsAt and now (when the server rendered this) in ms since the epoch
+  static values = { endsAt: Number, now: Number, seconds: Number, key: String }
 
   connect() {
     if (document.documentElement.hasAttribute("data-turbo-preview")) return
 
+    this.now = serverClock(this.nowValue)
     this.startsAt = this.endsAtValue - this.secondsValue * 1000
     this.endsAt = this.#stored ?? this.endsAtValue
     this.wasRunning = false
@@ -24,13 +27,13 @@ export default class extends Controller {
   }
 
   adjust({ params: { by } }) {
-    this.endsAt = Math.max(Date.now(), this.endsAt + by * 1000)
+    this.endsAt = Math.max(this.now(), this.endsAt + by * 1000)
     this.#store()
     this.tick()
   }
 
   tick() {
-    const left = Math.max(0, Math.ceil((this.endsAt - Date.now()) / 1000))
+    const left = Math.max(0, Math.ceil((this.endsAt - this.now()) / 1000))
     const total = Math.max(0, Math.round((this.endsAt - this.startsAt) / 1000))
 
     this.timeTarget.textContent = formatClock(left)

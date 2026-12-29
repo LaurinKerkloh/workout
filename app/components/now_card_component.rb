@@ -1,4 +1,5 @@
 # The set to do now. `context` says where it sits, `actions` holds Adjust and Log set. `side` shows the side switch.
+# The countdown controller finds the time of a timed set in here.
 class NowCardComponent < ApplicationComponent
   SIDES = {left: "Left", right: "Right"}.freeze
 
@@ -34,7 +35,9 @@ class NowCardComponent < ApplicationComponent
 
   def amount
     label = [@seconds ? "Time" : "Reps", @side].compact.join(" · ")
-    StatComponent.new(label:, value: @seconds ? clock(@seconds) : @reps || "–")
+    return StatComponent.new(label:, value: @reps || "–") unless @seconds
+
+    StatComponent.new(label:, value: tag.span(clock(@seconds), data: {countdown_target: "time"}))
   end
 
   def load
