@@ -1,0 +1,7 @@
+<div style="display: grid; gap: var(--space-4)">
+  <%= render FieldComponent.new(label: "Name", name: "exercise[name]", value: "Bench press", hint: "Shown on every card") %>
+  <%= render FieldComponent.new(label: "Date", name: "exercise[date]", type: :date, error: ["can't be blank"]) %>
+  <%= render FieldComponent.new(label: "Group", name: "exercise[group]", type: :select, options: [["Horizontal press", 1], ["Squat", 2]], value: 2, include_blank: true) %>
+  <%= render FieldComponent.new(label: "Next time", name: "exercise[note]", type: :textarea, accent: true, input: {placeholder: "What to change next time"}) %>
+  <%= render FieldComponent.new(label: "Weighted", name: "exercise[weighted]", type: :checkbox, value: true) %>
+</div>

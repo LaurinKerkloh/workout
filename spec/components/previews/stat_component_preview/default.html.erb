@@ -1,0 +1,5 @@
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3)">
+  <%= render StatComponent.new(label: "Time", value: "52:10") %>
+  <%= render StatComponent.new(label: "Sets", value: 19, unit: "/ 20") %>
+  <%= render StatComponent.new(label: "Weight", value: "BW", muted: true) %>
+</div>

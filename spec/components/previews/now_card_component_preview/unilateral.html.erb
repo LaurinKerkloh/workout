@@ -1,0 +1,7 @@
+<%= render NowCardComponent.new(name: "Bulgarian split squat", reps: 10, weight: 16, side: :right, done_sides: [:left]) do |card| %>
+  <% card.with_context("Main · per side", position: "Set 2 of 3") %>
+  <% card.with_actions do %>
+    <%= render ButtonComponent.new("Adjust reps or weight", icon: :edit, icon_only: true, size: :xl) %>
+    <%= render ButtonComponent.new("Log right side", icon: :check, variant: :primary, size: :xl) %>
+  <% end %>
+<% end %>

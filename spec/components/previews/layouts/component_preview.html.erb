@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= params.dig(:lookbook, :display, :theme) || params[:theme] || "mocha" %>">
+  <head>
+    <title>Component preview</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="wk" style="margin: 0; padding: var(--space-4); min-height: 100dvh">
+    <%= yield %>
+  </body>
+</html>

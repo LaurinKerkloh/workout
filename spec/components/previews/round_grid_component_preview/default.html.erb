@@ -1,0 +1,7 @@
+<div class="wk-card">
+  <%= render RoundGridComponent.new(columns: ["A1 Pull", "A2 Dip", "A3 Knee"], rounds: [
+    [{value: 6, state: :done}, {value: 8, state: :skipped}, {value: 12, state: :done}],
+    [{value: 6, state: :done}, {value: 8, state: :active}, {value: 12}],
+    [{value: 6}, {value: 8}, nil]
+  ]) %>
+</div>

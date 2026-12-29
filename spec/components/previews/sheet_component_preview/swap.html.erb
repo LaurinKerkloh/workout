@@ -1,0 +1,12 @@
+<%= render SheetComponent.new(title: "Pick a variant", overline: "Swap · Horizontal press", open: true, close_url: "/rails/view_components/flash_component/default") do |sheet| %>
+  <p class="wk-caption" style="margin: 0">Your 3 sets × 8 stay. Last-time values switch to the new exercise.</p>
+  <fieldset class="wk-options">
+    <legend class="wk-hidden">Variant</legend>
+    <%= render SwapOptionComponent.new(title: "Bench press", value: 1, caption: "Current · last 8 × 57.5 kg, 3 days ago") %>
+    <%= render SwapOptionComponent.new(title: "Dumbbell bench press", value: 2, caption: "Last 10 × 24 kg · 3 weeks ago", checked: true) %>
+    <%= render SwapOptionComponent.new(title: "Weighted push-up", value: 3, caption: "Never done") %>
+  </fieldset>
+  <% sheet.with_actions do %>
+    <%= render ButtonComponent.new("Swap to dumbbell bench press", variant: :primary) %>
+  <% end %>
+<% end %>

@@ -1,0 +1,6 @@
+<%= render SupersetComponent.new(letter: "A", rounds: 3, href: "#") do |superset| %>
+  <% superset.with_rest(seconds: 90, text: "between", href: "#") %>
+  <%= render SummaryCardComponent.new(title: "A1 · Romanian deadlift", caption: "Hamstrings, glutes", target: "3 × 8") %>
+  <%= render SummaryCardComponent.new(title: "A2 · Pallof press", caption: "Core · per side", target: "3 × 10") %>
+  <%= render ButtonComponent.new("Exercise to superset", icon: :plus, variant: :ghost) %>
+<% end %>

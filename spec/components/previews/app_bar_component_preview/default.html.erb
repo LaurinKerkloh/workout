@@ -1,0 +1,5 @@
+<%= render AppBarComponent.new(title: "Upper body A", subtitle: "24:18 · 9 of 22 sets", back_href: "#") do |bar| %>
+  <% bar.with_action do %>
+    <%= render ButtonComponent.new("Workout menu", icon: :more, icon_only: true, variant: :ghost) %>
+  <% end %>
+<% end %>

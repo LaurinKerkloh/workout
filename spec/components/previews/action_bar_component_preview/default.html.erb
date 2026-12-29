@@ -1,0 +1,4 @@
+<%= render ActionBarComponent.new do %>
+  <%= render ButtonComponent.new("Edit", href: "#") %>
+  <%= render ButtonComponent.new("Approve as planned", icon: :check, variant: :primary, href: "#", method: :post) %>
+<% end %>

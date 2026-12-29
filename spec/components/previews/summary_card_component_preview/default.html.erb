@@ -1,0 +1,9 @@
+<div style="display: grid; gap: var(--space-3)">
+  <%= render SummaryCardComponent.new(title: "Cat-cow", caption: "Spine · bodyweight", target: "2 × 8") %>
+  <%= render SummaryCardComponent.new(title: "Back squat", caption: "Last 3 × 5 × 77.5 kg", target: "3 × 5", unit: "80 kg", href: "#") %>
+  <%= render SummaryCardComponent.new(title: "Plank") do |card| %>
+    <% card.with_trailing do %>
+      <span class="wk-caption"><s>0:45</s> · 1 set skipped</span>
+    <% end %>
+  <% end %>
+</div>

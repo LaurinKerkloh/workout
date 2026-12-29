@@ -1,0 +1,8 @@
+<div style="display: grid; gap: var(--space-2)">
+  <%= render NoteComponent.new(label: "Last time · Thu 10 Dec") do %>
+    3 × 8 × 57.5 kg. "Felt easy, last set too."
+  <% end %>
+  <%= render NoteComponent.new(kind: :next) do %>
+    Go to 60 kg. Pause at the bottom.
+  <% end %>
+</div>

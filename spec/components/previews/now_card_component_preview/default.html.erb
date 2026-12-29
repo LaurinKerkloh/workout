@@ -1,0 +1,10 @@
+<%= render NowCardComponent.new(name: "Bench press", reps: 8, weight: 60) do |card| %>
+  <% card.with_context("Main", position: "Set 2 of 3") %>
+  <% card.with_note(kind: :next, label: "Your note") do %>
+    Pause at the bottom.
+  <% end %>
+  <% card.with_actions do %>
+    <%= render ButtonComponent.new("Adjust reps or weight", icon: :edit, icon_only: true, size: :xl) %>
+    <%= render ButtonComponent.new("Log set", icon: :check, variant: :primary, size: :xl) %>
+  <% end %>
+<% end %>

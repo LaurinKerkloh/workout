@@ -1,0 +1,6 @@
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3)">
+  <%= render StepperComponent.new(name: "reps", label: "Reps · set 2", value: 8, min: 1, max: 100, decrease_label: "Fewer reps", increase_label: "More reps") %>
+  <%= render StepperComponent.new(name: "weight", label: "Weight · kg", value: 62.5, step: 2.5, max: 500) %>
+  <%= render StepperComponent.new(name: "seconds", label: "Time", value: 45, step: 5, max: 3600, format: :time) %>
+  <%= render StepperComponent.new(name: "added", label: "Added weight · kg", step: 2.5) %>
+</div>

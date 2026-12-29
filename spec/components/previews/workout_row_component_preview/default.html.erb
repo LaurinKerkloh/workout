@@ -1,0 +1,7 @@
+<div style="display: grid; gap: var(--space-2)">
+  <%= render WorkoutRowComponent.new(name: "Lower body B", status: :draft, href: "#", caption: "Created 2 h ago · 4 exercises · 1 superset") %>
+  <%= render WorkoutRowComponent.new(name: "Full body A", status: :planned, href: "#", caption: "Today · 6 exercises · 20 sets · ~55 min", highlighted: true) %>
+  <%= render WorkoutRowComponent.new(name: "Upper body pull", status: :planned, href: "#", caption: "Wed 16 Dec · 5 exercises · 17 sets") %>
+  <%= render WorkoutRowComponent.new(name: "Full body A", status: :in_progress, href: "#", caption: "18:42 · 5 of 20 sets") %>
+  <%= render WorkoutRowComponent.new(name: "A workout with a name that needs more than one line", status: :completed, href: "#", caption: "Thu 10 Dec · 52 min · 20 of 20 sets") %>
+</div>

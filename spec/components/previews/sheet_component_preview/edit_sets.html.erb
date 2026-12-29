@@ -1,0 +1,21 @@
+<%= render SheetComponent.new(title: "Bench press", overline: "Main · exercise 3 of 6", open: true) do |sheet| %>
+  <% sheet.with_action do %>
+    <%= render ButtonComponent.new("Swap", icon: :swap, size: :sm, href: "#") %>
+  <% end %>
+  <%= render NoteComponent.new(label: "Last time · Thu 10 Dec") do %>
+    8, 8, 7 × 57.5 kg. "Felt easy, go up."
+  <% end %>
+  <div class="wk-sets">
+    <%= render SetRowComponent.new(number: 1, reps: 8, weight: 60, meta: "8 × 57.5") %>
+    <%= render SetRowComponent.new(number: 2, reps: 8, weight: 60, state: :active, meta: "editing") %>
+    <%= render SetRowComponent.new(number: 3, reps: 8, weight: 60, meta: "7 × 57.5") %>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3)">
+    <%= render StepperComponent.new(name: "reps", label: "Reps · set 2", value: 8, min: 1) %>
+    <%= render StepperComponent.new(name: "weight", label: "Weight · kg", value: 60, step: 2.5) %>
+  </div>
+  <% sheet.with_actions do %>
+    <%= render ButtonComponent.new("Apply to all sets") %>
+    <%= render ButtonComponent.new("Done", variant: :primary, data: {action: "sheet#close"}) %>
+  <% end %>
+<% end %>
