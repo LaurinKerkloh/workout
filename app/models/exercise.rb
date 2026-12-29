@@ -15,6 +15,8 @@ class Exercise < ApplicationRecord
   validates :weighted, inclusion: [true, false]
   validate :set_format_is_fixed_once_used, on: :update
 
+  scope :name_contains, ->(text) { where(arel_table[:name].matches("%#{sanitize_sql_like(text)}%", "\\")) }
+
   def primary_muscles = exercise_muscles.select(&:primary_role?).map(&:muscle_group)
 
   def secondary_muscles = exercise_muscles.select(&:secondary_role?).map(&:muscle_group)

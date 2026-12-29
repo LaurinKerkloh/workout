@@ -4,7 +4,21 @@ class WorkoutBuilder::Serializer
     @workout = workout
   end
 
-  def to_h
+  def to_h = details.merge("items" => @workout.top_level_items.map { item(it) })
+
+  def summary
+    details.merge(
+      "exercises_count" => @workout.exercises_count,
+      "sets_count" => @workout.sets_count,
+      "done_sets_count" => @workout.done_sets_count
+    )
+  end
+
+  def log = details.merge("exercises" => @workout.performances.map { logged_performance(it) })
+
+  private
+
+  def details
     {
       "id" => @workout.id,
       "name" => @workout.name,
@@ -12,12 +26,21 @@ class WorkoutBuilder::Serializer
       "status" => @workout.status,
       "scheduled_on" => @workout.scheduled_on&.iso8601,
       "started_at" => @workout.started_at&.iso8601,
-      "ended_at" => @workout.ended_at&.iso8601,
-      "items" => @workout.top_level_items.map { item(it) }
+      "ended_at" => @workout.ended_at&.iso8601
     }.compact
   end
 
-  private
+  def logged_performance(performance)
+    {
+      **performance(performance).slice("exercise_id", "exercise", "notes", "next_time_notes"),
+      "superset_slot" => performance.superset_slot,
+      "sets" => performance.sets.map { logged_set(it) }
+    }.compact
+  end
+
+  def logged_set(set)
+    set(set).slice("number", "side", "status", "reps", "seconds", "weight").reject { |_, value| value == "both" }
+  end
 
   def item(item)
     details = case item.itemable

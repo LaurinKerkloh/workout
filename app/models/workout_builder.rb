@@ -43,12 +43,27 @@ class WorkoutBuilder
       workout.reload
     end
 
+    # For the API and AI clients, which may only change what still gets reviewed
+    def replace_draft!(workout, attributes)
+      workout.with_lock do
+        raise Workout::NotAllowed, "Only a draft can be changed, this workout is #{workout.status}" unless workout.draft?
+
+        replace!(workout, attributes)
+      end
+    end
+
     def copy!(workout)
       attributes = serialize(workout).except("scheduled_on")
       create!(attributes.merge("items" => without_notes(attributes["items"])), status: :planned)
     end
 
     def serialize(workout) = Serializer.new(workout).to_h
+
+    # Without the items
+    def summarize(workout) = Serializer.new(workout).summary
+
+    # What was done: a flat, compact list of the exercises in place of the items
+    def log(workout) = Serializer.new(workout).log
 
     private
 
