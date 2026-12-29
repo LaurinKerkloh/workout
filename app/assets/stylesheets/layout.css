@@ -1,0 +1,54 @@
+[data-theme="mocha"] { color-scheme: dark; --backdrop: color-mix(in srgb, var(--bg) 75%, transparent); }
+[data-theme="latte"] { color-scheme: light; --backdrop: color-mix(in srgb, var(--ink) 55%, transparent); }
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; }
+
+/* :where keeps these below every wk- class */
+:where(.wk) :where(h1, h2, h3, p) { margin: 0; }
+:where(.wk) :where(a) { color: inherit; }
+:where(.wk) :where(a, button, label) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* The document scrolls, not <main>: that keeps Turbo's scroll restoration */
+.app { display: flex; flex-direction: column; min-height: 100dvh; max-width: 480px; margin-inline: auto; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.app-top { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: env(safe-area-inset-top); }
+.app-main { flex: 1; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-2) var(--space-4) var(--space-5); }
+.app-main:last-child { padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
+.app-actions { position: sticky; bottom: 0; z-index: 1; }
+.app-actions .wk-actionbar { padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
+
+.app-titlebar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-4) var(--space-3); }
+.app-group { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* ---------- Flash ---------- */
+.app-flash__message { margin: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-raised); font: var(--text-label); }
+.app-flash__message--alert { box-shadow: inset 0 0 0 1.5px var(--danger); }
+
+/* ---------- Sheet ---------- */
+.app-sheet { display: none; }
+.app-sheet:has(> *) { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: var(--backdrop); }
+.app-sheet:focus { outline: none; }
+.app-sheet .wk-sheet { width: 100%; max-width: 480px; max-height: calc(100dvh - env(safe-area-inset-top) - var(--space-5)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); }
+body:has(> .app-sheet > *) { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-sheet .wk-sheet { animation: app-sheet-in 250ms ease-out; }
+}
+@keyframes app-sheet-in { from { transform: translateY(100%); } }
+
+/* ---------- Forms ---------- */
+.app-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.app-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.app-field label { font: var(--text-label); }
+.app-field input { width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); font: var(--text-body); }
+
+/* ---------- Signed-out pages ---------- */
+.app-auth { flex: 1; display: flex; flex-direction: column; gap: var(--space-6); padding-top: var(--space-7); }
+.app-auth__mark { width: 64px; height: 64px; border-radius: var(--radius-lg); }
+.app-auth__intro { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* ---------- Settings ---------- */
+.app-choice { width: 100%; border: 0; cursor: pointer; text-align: left; min-height: var(--tap); }
+.app-choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.app-choice .wk-icon { grid-column: 2; grid-row: 1 / span 2; }
+.app-choice .wk-caption { grid-column: 1; }

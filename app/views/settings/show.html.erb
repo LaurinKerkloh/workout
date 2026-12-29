@@ -1,0 +1,37 @@
+<% content_for :title, "Settings" %>
+<% content_for :header do %>
+  <div class="wk-appbar">
+    <%= link_to root_path, class: "wk-btn wk-btn--ghost wk-btn--icon", aria: {label: "Back"} do %>
+      <svg class="wk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    <% end %>
+    <h1 class="wk-appbar__title">Settings</h1>
+    <span></span>
+  </div>
+<% end %>
+
+<section class="app-group" aria-labelledby="theme-heading">
+  <h2 class="wk-overline" id="theme-heading">Theme</h2>
+  <%# Without Turbo: it keeps the attributes of <html>, and the theme is one of them %>
+  <%= form_with url: settings_path, method: :patch, class: "app-group", data: {turbo: false} do %>
+    <% Theme.all.each do |theme| %>
+      <%= button_tag type: :submit, name: :theme, value: theme.name, class: "wk-row app-choice", aria: {pressed: theme == current_theme} do %>
+        <span class="wk-row__name"><%= theme.label %></span>
+        <span class="wk-caption"><%= theme.hint %></span>
+        <% if theme == current_theme %>
+          <svg class="wk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="app-group" aria-labelledby="library-heading">
+  <h2 class="wk-overline" id="library-heading">Library</h2>
+  <%= link_to exercises_path, class: "wk-row" do %>
+    <span class="wk-row__name">Exercises</span>
+    <svg class="wk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  <% end %>
+</section>
+
+<%# Without Turbo: a full page load also drops its cached copies of signed-in pages %>
+<%= button_to "Sign out", session_path, method: :delete, class: "wk-btn wk-btn--secondary wk-btn--block", form: {data: {turbo: false}} %>

@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
-  resource :session
-  resources :passwords, param: :token
+  resource :session, only: %i[new create destroy]
+  resources :passwords, only: %i[new create edit update], param: :token
+  resource :settings, only: %i[show update]
 
   root "workouts#index"
 
@@ -33,6 +34,8 @@ Rails.application.routes.draw do
 
   resources :exercises, except: :show
 
+  get "manifest" => "rails/pwa#manifest", :as => :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", :as => :pwa_service_worker
   get "up" => "rails/health#show", :as => :rails_health_check
 
   mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
