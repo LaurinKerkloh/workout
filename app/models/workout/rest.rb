@@ -39,4 +39,6 @@ Workout::Rest = Data.define(:seconds, :kind, :started_at, :next_set) do
   end
 
   def ends_at = started_at && (started_at + seconds)
+
+  def over? = ends_at.past?
 end

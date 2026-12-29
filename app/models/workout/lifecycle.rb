@@ -22,9 +22,8 @@ module Workout::Lifecycle
       raise Workout::NotAllowed, "Only a workout in progress can be finished" unless in_progress?
 
       save_next_time_notes(notes)
-      all = sets
-      ExerciseSet.where(id: all.select(&:planned?)).update_all(status: :skipped, updated_at: Time.current)
-      update!(status: :completed, ended_at: all.filter_map(&:completed_at).max || Time.current)
+      ExerciseSet.where(id: sets.select(&:planned?)).update_all(status: :skipped, updated_at: Time.current)
+      update!(status: :completed, ended_at: logged_until)
       reset_tree
     end
   end

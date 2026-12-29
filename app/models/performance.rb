@@ -76,6 +76,10 @@ class Performance < ApplicationRecord
     end
   end
 
+  def skip_remaining!
+    transaction { sets.select(&:planned?).each(&:skip!) }
+  end
+
   def swap_exercise!(new_exercise)
     raise Workout::NotAllowed, "Sets are already logged for #{exercise.name}" if sets.any?(&:done?)
 

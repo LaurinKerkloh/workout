@@ -53,6 +53,13 @@ RSpec.describe ExerciseSet do
       expect { travel(1.minute) { set.log!(reps: 6) } }.not_to change { set.reload.completed_at }
     end
 
+    it "keeps the time of a set another request logged in the meantime" do
+      stale = described_class.find(set.id)
+      set.log!
+
+      expect { travel(1.minute) { stale.log! } }.not_to change { set.reload.completed_at }
+    end
+
     it "isn't allowed before the workout starts" do
       expect { workouts.full_body_b.sets.first.log! }.to raise_error(Workout::NotAllowed)
     end
