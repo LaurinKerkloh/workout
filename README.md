@@ -1,13 +1,13 @@
 # Workout
 
-Single-user app to plan and log workouts on the phone. See `CLAUDE.md` for the stack, commands and conventions.
+App to plan and log workouts on the phone. Users have their own workouts and share the exercises. See `CLAUDE.md` for the stack, commands and conventions.
 
 ```sh
 bin/setup --skip-server
 bindev            # or bin/dev
 ```
 
-Development sign-in: `laurin@example.com` / `password`.
+Development sign-ins: `laurin@example.com` and `robin@example.com`, both with `password`.
 
 ## AI clients and API
 
@@ -47,11 +47,18 @@ curl -H "Authorization: Bearer $WORKOUT_TOKEN" https://workout.example.com/api/w
 bin/rails db:seed
 ```
 
-It creates no user. Add yours in `bin/rails console`, where the password stays out of the shell history:
+## Users
 
-```ruby
-User.create!(email_address: "you@example.com", password: IO.console.getpass("Password: "))
+There is no sign-up. Create users on the server; both commands ask for the email address and the password, so the password never gets into the shell history or the process list:
+
+```sh
+bin/rails users:create      # a new user
+bin/rails users:password    # a new password, signs the user out everywhere
 ```
+
+They need a terminal: use `ssh -t` or `docker exec -it`. A new password doesn't revoke the user's API tokens.
+
+Every user has their own workouts, history and API tokens. The exercises are shared: everybody can add and change them, notes included, and delete the ones nobody uses.
 
 ## Running in production
 
@@ -63,4 +70,4 @@ docker run -d --name workout -p 127.0.0.1:8080:80 -v workout_storage:/rails/stor
   -e RAILS_MASTER_KEY=<config/master.key> -e APP_HOST=workout.example.com workout
 ```
 
-`APP_HOST` is the public host name, used in links in emails. Password reset emails also need `config.action_mailer.smtp_settings` in `config/environments/production.rb`. Without it, change the password in `bin/rails console`.
+`APP_HOST` is the public host name, used in links in emails. Password reset emails also need `config.action_mailer.smtp_settings` in `config/environments/production.rb`. Without it, use `bin/rails users:password`.
