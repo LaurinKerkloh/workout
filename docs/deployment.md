@@ -69,7 +69,7 @@ ssh -t root@192.168.0.171 workout <account command>
 
 Where the app has to work decides this:
 
-| | DNS for `workout.kerk-loh.de` | Certificate |
+| | DNS for `workout.kerkloh.com` | Certificate |
 | --- | --- | --- |
 | **From the internet** (gym) | your public address; router forwards 80 and 443 to Caddy | automatic, nothing to do |
 | **At home and by VPN** (gym) | Caddy's LAN address, at your DNS provider or in the router | DNS-01, see below |
@@ -83,7 +83,7 @@ Without public access Let's Encrypt can't reach Caddy, so the certificate has to
 **Caddy server**, in the Caddyfile (usually `/etc/caddy/Caddyfile`):
 
 ```caddyfile
-workout.kerk-loh.de {
+workout.kerkloh.com {
 	encode zstd gzip
 	reverse_proxy 192.168.0.171:3000
 }
@@ -111,7 +111,7 @@ Caddy passes on the host and sets the `X-Forwarded-*` headers by itself. `encode
 **Mac:**
 
 ```sh
-curl -i https://workout.kerk-loh.de/up                  # 200
+curl -i https://workout.kerkloh.com/up                  # 200
 curl -m 3 http://192.168.0.171:3000/up                  # times out: only Caddy gets through
 ssh root@192.168.0.171 systemctl status workout
 ```

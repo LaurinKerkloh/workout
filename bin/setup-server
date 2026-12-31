@@ -8,7 +8,7 @@
 set -euo pipefail
 
 RUBY_VERSION=4.0.10
-APP_HOST=${APP_HOST:-workout.kerk-loh.de}
+APP_HOST=${APP_HOST:-workout.kerkloh.com}
 CADDY_IP=${CADDY_IP:-}
 ROOT=/srv/workout
 
