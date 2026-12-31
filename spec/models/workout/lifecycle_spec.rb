@@ -39,6 +39,12 @@ RSpec.describe Workout::Lifecycle do
 
       expect { other.update_columns(started_at: Time.current) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
+
+    it "lets two users train at the same time" do
+      [workout, workouts.robins_push].each(&:start!)
+
+      expect(Workout.in_progress).to contain_exactly(workout, workouts.robins_push)
+    end
   end
 
   describe "#finish!" do
@@ -89,6 +95,10 @@ RSpec.describe Workout::Lifecycle do
         end
       end
       strip.call(WorkoutBuilder.serialize(workout))
+    end
+
+    it "belongs to the owner of the original" do
+      expect(workouts.robins_push.copy!.user).to eq(users.robin)
     end
 
     it "copies the whole tree" do

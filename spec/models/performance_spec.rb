@@ -20,6 +20,21 @@ RSpec.describe Performance do
       expect(performance("Dip").last_performance).to be_nil
     end
 
+    it "is one of the same user, in every way it's looked up", :aggregate_failures do
+      expect(users.robin.workouts.completed.sole.started_at).to be > workouts.last_full_body_a.started_at
+      bench_press = performance("Bench press")
+
+      expect(described_class.preload_last([bench_press]).first.last_performance.workout).to eq(workouts.last_full_body_a)
+      expect(bench_press.swap_options.to_h[exercises.bench_press].workout).to eq(workouts.last_full_body_a)
+      expect(workout.add_exercise!(exercises.bench_press).sets.map(&:weight)).to eq([57.5] * 3)
+    end
+
+    it "is looked up per user for workouts of several" do
+      both = [workout, workouts.robins_push].map { |plan| plan.performances.first }
+
+      expect(described_class.preload_last(both).map { it.last_performance.workout }).to eq([workouts.last_full_body_a, workouts.robins_last_push])
+    end
+
     it "takes the most recent one" do
       newer = build_workout(performance_of(exercises.bench_press, {reps: 5, weight: 62.5}))
       complete_workout(newer, started_at: 1.day.ago, minutes: 5)
