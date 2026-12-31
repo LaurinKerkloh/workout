@@ -20,8 +20,9 @@ class CreateWorkoutTool < ApplicationTool
   class << self
     private
 
-    def run(arguments)
-      WorkoutBuilder.serialize(WorkoutBuilder.create!(arguments, status: :draft))
+    def run(arguments, user)
+      Pundit.authorize(user, Workout, :create?)
+      WorkoutBuilder.serialize(WorkoutBuilder.create!(arguments, user:, status: :draft))
     end
   end
 end

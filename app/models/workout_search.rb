@@ -5,8 +5,10 @@ class WorkoutSearch
   DEFAULT_LIMIT = 10
   MAX_LIMIT = 50
 
+  # workouts: the ones to search, all of them the user may see
   # from, to: days on which the workout was done, inclusive
-  def initialize(status: nil, from: nil, to: nil, exercise_id: nil, limit: nil)
+  def initialize(workouts, status: nil, from: nil, to: nil, exercise_id: nil, limit: nil)
+    @scope = workouts
     @status = status_filter(status)
     @from = date(from, "from")
     @to = date(to, "to")
@@ -17,7 +19,7 @@ class WorkoutSearch
   end
 
   def workouts
-    scope = Workout.for_list.limit(@limit)
+    scope = @scope.for_list.limit(@limit)
     scope = scope.where(status: @status) if @status
     scope = scope.where(started_at: @from&.beginning_of_day..@to&.end_of_day) if @from || @to
     scope = scope.where(id: workouts_with_exercise) if @exercise_id

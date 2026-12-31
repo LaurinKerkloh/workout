@@ -22,9 +22,9 @@ module WorkoutServer
 
   class << self
     # New for every request: without sessions any Puma worker can answer, and code reloading works
-    def transport(host:)
+    def transport(host:, user:)
       MCP::Server::Transports::StreamableHTTPTransport.new(
-        server,
+        server(user),
         stateless: true,
         enable_json_response: true,
         serve_subscriptions_listen: false,
@@ -36,10 +36,11 @@ module WorkoutServer
 
     private
 
-    def server
+    def server(user)
       MCP::Server.new(
         name: "workout", title: "Workout", version: "1.0.0", instructions: INSTRUCTIONS,
-        tools: TOOLS, capabilities: {tools: {}}, configuration:
+        tools: TOOLS, capabilities: {tools: {}}, configuration:,
+        server_context: {user:}
       )
     end
 

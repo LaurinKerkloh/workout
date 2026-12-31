@@ -5,7 +5,7 @@ class McpController < ActionController::API
   wrap_parameters false
 
   def handle
-    self.status, headers, self.response_body = WorkoutServer.transport(host: request.host).call(request.env)
+    self.status, headers, self.response_body = WorkoutServer.transport(host: request.host, user: current_user).call(request.env)
     response.headers.merge!(headers)
   end
 end

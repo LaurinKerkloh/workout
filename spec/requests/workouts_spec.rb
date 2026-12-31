@@ -21,7 +21,7 @@ RSpec.describe "Workouts" do
     end
 
     it "skips empty workouts when it picks the next one" do
-      Workout.create!(name: "Empty", status: :planned, scheduled_on: 1.week.ago)
+      users.laurin.workouts.create!(name: "Empty", status: :planned, scheduled_on: 1.week.ago)
       get root_path
 
       expect(response.body).to have_button("Start Full body A")

@@ -18,8 +18,9 @@ class UpdateWorkoutTool < ApplicationTool
   class << self
     private
 
-    def run(arguments)
-      WorkoutBuilder.serialize(WorkoutBuilder.replace_draft!(find_workout(arguments[:id]), arguments))
+    def run(arguments, user)
+      draft = find_workout(arguments[:id], user, :update?)
+      WorkoutBuilder.serialize(WorkoutBuilder.replace_draft!(draft, arguments))
     end
   end
 end

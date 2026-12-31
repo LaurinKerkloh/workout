@@ -2,7 +2,7 @@ class WorkoutsController < ApplicationController
   before_action :set_workout, only: %i[edit update destroy]
 
   def index
-    @overview = Workout::Overview.new(page: params[:page])
+    @overview = Workout::Overview.new(current_user.workouts, page: params[:page])
   end
 
   def show
@@ -12,7 +12,7 @@ class WorkoutsController < ApplicationController
   end
 
   def create
-    redirect_to Workout.plan!
+    redirect_to current_user.workouts.plan!
   end
 
   # The menu sheet

@@ -26,7 +26,7 @@ def full_body_a(bench_sets)
 end
 
 last_bench = [{reps: 8, weight: 57.5}, {reps: 8, weight: 57.5}, {reps: 7, weight: 57.5}]
-last_full_body_a = WorkoutBuilder.create!({name: "Full body A", scheduled_on: 3.days.ago.to_date, items: full_body_a(last_bench)}, status: :planned)
+last_full_body_a = WorkoutBuilder.create!({name: "Full body A", scheduled_on: 3.days.ago.to_date, items: full_body_a(last_bench)}, user: users.laurin, status: :planned)
 workouts.label last_full_body_a: complete_workout(last_full_body_a, started_at: 3.days.ago.change(hour: 18), minutes: 52,
   next_time: {exercises.bench_press => "Go to 60 kg. Pause at the bottom."})
 
@@ -43,13 +43,13 @@ lower_body = WorkoutBuilder.create!({name: "Lower body", scheduled_on: 5.days.ag
   {type: "section", name: "Finisher", items: [
     performance(exercises.calf_raise, repeat(3, reps: 15, weight: 40), rest_between_sets: 60)
   ]}
-]}, status: :planned)
+]}, user: users.laurin, status: :planned)
 workouts.label lower_body: complete_workout(lower_body, started_at: 5.days.ago.change(hour: 18), minutes: 47, skip_last: 2,
   next_time: {exercises.back_squat => "Go up 2.5 kg."})
 
 workouts.label full_body_a: WorkoutBuilder.create!({
   name: "Full body A", scheduled_on: Date.current, items: full_body_a(repeat(3, reps: 8, weight: 60))
-}, status: :planned)
+}, user: users.laurin, status: :planned)
 
 workouts.label upper_body_pull: WorkoutBuilder.create!({name: "Upper body pull", scheduled_on: 3.days.from_now.to_date, items: [
   {type: "section", name: "Main", items: [
@@ -61,7 +61,7 @@ workouts.label upper_body_pull: WorkoutBuilder.create!({name: "Upper body pull",
     ]},
     performance(exercises.single_arm_dumbbell_row, repeat(3, reps: 10, weight: 24), rest_between_sets: 90)
   ]}
-]}, status: :planned)
+]}, user: users.laurin, status: :planned)
 
 full_body_b = WorkoutBuilder.create!({
   name: "Full body B",
@@ -78,6 +78,15 @@ full_body_b = WorkoutBuilder.create!({
       ]}
     ]}
   ]
-}, status: :draft)
+}, user: users.laurin, status: :draft)
 full_body_b.update!(created_at: 2.hours.ago)
 workouts.label full_body_b: full_body_b
+
+# Of another user: more recent than the same exercises above, so that it shows if it leaks
+robins_push = WorkoutBuilder.create!({name: "Robin's push", scheduled_on: 1.day.ago.to_date, items: [
+  performance(exercises.bench_press, repeat(3, reps: 5, weight: 100), rest_between_sets: 180, rest_after_seconds: 180),
+  performance(exercises.dip, repeat(3, reps: 10, weight: 20), rest_between_sets: 120)
+]}, user: users.robin, status: :planned)
+workouts.label robins_last_push: complete_workout(robins_push, started_at: 1.day.ago.change(hour: 18), minutes: 35,
+  next_time: {exercises.bench_press => "Go to 102.5 kg."})
+workouts.label robins_push: robins_push.copy!

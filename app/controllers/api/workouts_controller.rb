@@ -1,7 +1,7 @@
 class Api::WorkoutsController < Api::BaseController
   def index
     filters = params.permit(:status, :from, :to, :exercise_id, :limit).to_h.symbolize_keys
-    render json: {workouts: WorkoutSearch.new(**filters).workouts.map { WorkoutBuilder.summarize(it) }}
+    render json: {workouts: WorkoutSearch.new(current_user.workouts, **filters).workouts.map { WorkoutBuilder.summarize(it) }}
   end
 
   def show
@@ -9,7 +9,7 @@ class Api::WorkoutsController < Api::BaseController
   end
 
   def create
-    workout = WorkoutBuilder.create!(attributes, status: :draft)
+    workout = WorkoutBuilder.create!(attributes, user: current_user, status: :draft)
     render json: WorkoutBuilder.serialize(workout), status: :created, location: api_workout_url(workout)
   end
 

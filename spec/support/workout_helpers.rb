@@ -1,6 +1,6 @@
 module WorkoutHelpers
-  def build_workout(*items, status: :planned, **attributes)
-    WorkoutBuilder.create!({name: "Test", items:, **attributes}, status:)
+  def build_workout(*items, user: users.laurin, status: :planned, **attributes)
+    WorkoutBuilder.create!({name: "Test", items:, **attributes}, user:, status:)
   end
 
   def performance_of(exercise, *sets, **attributes)

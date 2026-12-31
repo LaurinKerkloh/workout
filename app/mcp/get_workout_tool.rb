@@ -16,9 +16,9 @@ class GetWorkoutTool < ApplicationTool
   class << self
     private
 
-    def run(arguments)
+    def run(arguments, user)
       input_schema.validate_arguments(arguments)
-      WorkoutBuilder.serialize(find_workout(arguments[:id]))
+      WorkoutBuilder.serialize(find_workout(arguments[:id], user, :show?))
     end
   end
 end

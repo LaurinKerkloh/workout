@@ -7,6 +7,7 @@ class Workout < ApplicationRecord
   include Lifecycle
   include Editing
 
+  belongs_to :user
   has_many :items, -> { order(:position) }, inverse_of: :workout, dependent: :destroy
 
   enum :status, {draft: "draft", planned: "planned", completed: "completed"}, validate: true

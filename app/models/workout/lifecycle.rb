@@ -10,7 +10,7 @@ module Workout::Lifecycle
   def start!
     transition do
       raise Workout::NotAllowed, "Only a planned workout can be started" unless planned? && !in_progress?
-      raise Workout::NotAllowed, "Another workout is in progress" if Workout.in_progress.exists?
+      raise Workout::NotAllowed, "Another workout is in progress" if Workout.in_progress.exists?(user_id:)
 
       update!(started_at: Time.current)
     end
