@@ -120,17 +120,13 @@ Then sign in on the phone and add the app to the home screen.
 
 ## Updates
 
-**App**, on the **Mac**: commit or merge to `main`, then `bin/deploy`. It
+**App**, on the **Mac**: commit or merge to `main`, then `bin/deploy`. It builds the new release next to the running one, stops the app, copies the database to `backups/`, migrates and starts the new release. It keeps 3 releases and 10 backups.
 
-1. builds the new release next to the running one. If gems or assets fail, nothing has changed.
-2. stops the app, backs up the databases, migrates and starts the new release. The app is down for a few seconds.
-3. asks `/up`. If the migration, the start or this check fails, it shows why, puts the previous release and databases back, and exits with an error. Anything saved in the seconds since the backup is lost then.
-
-It keeps 5 releases and 10 backups.
+It stops at the first error and undoes nothing. If gems or assets fail, the old version is still running. After that the app may be down: fix it and deploy again, or roll back.
 
 **System**, on the **container**: `apt update && apt upgrade`.
 
-**Ruby**: change `.ruby-version` and `RUBY_VERSION` in `bin/setup-server`, repeat step 2, then deploy. Rollbacks across the change work, because the old Ruby stays installed.
+**Ruby**: change `.ruby-version` and `RUBY_VERSION` in `bin/setup-server`, repeat step 2, then deploy.
 
 ## Rollback
 
@@ -139,17 +135,15 @@ Without a migration in between, `git revert` and `bin/deploy` is the simplest wa
 **Mac:** `ssh workout@192.168.0.171`, then in the **container**:
 
 ```sh
-ls releases backups        # a backup is named after the release it was made for, so it holds the state before it
+ls releases backups        # a backup has the name of the release it was made for, so it holds the state before it
 readlink current
 
 sudo systemctl stop workout.service
 ln -sfn /srv/workout/releases/<previous release> current
 
 # Only if the bad release migrated. This loses everything saved since that deploy.
-for name in production production_queue; do
-  rm -f storage/$name.sqlite3-wal storage/$name.sqlite3-shm
-  cp backups/<bad release>/$name.sqlite3 storage/$name.sqlite3
-done
+rm -f storage/production.sqlite3-wal storage/production.sqlite3-shm
+cp backups/<bad release>.sqlite3 storage/production.sqlite3
 
 sudo systemctl start workout.service
 ```
@@ -205,5 +199,4 @@ The app has no mail server, so its reset emails don't arrive. Set a new password
 | 403 with an empty page, `Blocked hosts` in the log | The host isn't `APP_HOST` in `/etc/workout.env`. |
 | 502 from Caddy | The app is down (see the logs), or Caddy's address isn't `CADDY_IP`: repeat step 2 with the right one. |
 | No certificate | Ports 80 and 443 aren't reachable from the internet, or DNS doesn't point there yet. `journalctl -u caddy` says which. |
-| `The server has no ruby-…` | See Ruby under [Updates](#updates). |
-| `Another deploy is running` after an interrupted one | It is still finishing or putting things back. Wait a minute. |
+| `bundle: command not found` after a Ruby change | The server doesn't have that version yet, see Ruby under [Updates](#updates). |

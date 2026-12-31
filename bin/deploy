@@ -1,159 +1,38 @@
 #!/bin/bash
-# Deploys the committed main branch from this Mac to the server. See docs/deployment.md.
+# Deploys the committed main branch to the server. See docs/deployment.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 server=${WORKOUT_SERVER:-workout@192.168.0.171}
+echo "Deploying $(git log -1 --format='%h %s' main) to $server"
 
-abort() {
-  echo "bin/deploy: $1" >&2
-  exit 1
-}
+git push --quiet "ssh://$server/srv/workout/repo.git" main
 
-branch=$(git branch --show-current)
-[ "$branch" = main ] || abort "this checkout is on '${branch:-no branch}', deploys run from main ($PWD)"
-changes=$(git status --porcelain)
-[ -z "$changes" ] || abort "there are uncommitted changes:
-$changes"
+ssh "$server" bash -s << 'REMOTE'
+# Read as a whole before it runs, and nothing in it may read the rest of the script as its input
+{
+  set -euxo pipefail
+  cd /srv/workout
+  name=$(date -u +%Y%m%dT%H%M%SZ)
+  export WORKOUT_RELEASE=$PWD/releases/$name
 
-release=$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short=8 HEAD)
-echo "Deploying $(git log -1 --format='%h %s') to $server"
-
-# A new ref for each release, so a rewritten main needs no forced push
-git push --quiet "ssh://$server/srv/workout/repo.git" "HEAD:refs/releases/$release"
-
-ssh "$server" bash -s -- "$release" << 'REMOTE'
-set -euo pipefail
-umask 027
-
-root=/srv/workout
-release=$1
-export WORKOUT_RELEASE=$root/releases/$release
-backup=$root/backups/$release
-previous=$(readlink "$root/current" || true)
-# Cache and cable hold nothing worth keeping
-databases="production production_queue"
-stage=build
-
-step() { echo "==> $1"; }
-
-deploy() {
-  exec 9> "$root/deploy.lock"
-  flock --nonblock 9 || { echo "Another deploy is running" >&2; exit 1; }
-  # If the Mac goes away, finish or put everything back, but never stop halfway
-  trap '' HUP PIPE
-  trap finish EXIT
-
-  build
-
-  step "Backing up the databases and migrating (the app is down from here)"
-  stage=backup
-  sudo systemctl stop workout.service
-  back_up
-  stage=migrate
-  workout bin/rails db:prepare
-
-  step "Starting $release"
-  stage=start
-  ln -sfn "$WORKOUT_RELEASE" "$root/current.new"
-  mv -T "$root/current.new" "$root/current"
-  sudo systemctl start workout.service
-  curl -fsS -o /dev/null --max-time 10 --retry 10 --retry-delay 1 --retry-connrefused \
-    -H "Host: $(workout printenv APP_HOST)" http://127.0.0.1:3000/up
-  stage=done
-
-  prune
-  step "$release is live"
-}
-
-build() {
-  step "Building $release"
   mkdir "$WORKOUT_RELEASE"
-  git -C "$root/repo.git" archive "refs/releases/$release" | tar -x -C "$WORKOUT_RELEASE"
+  git -C repo.git archive main | tar -x -C "$WORKOUT_RELEASE"
   rm -rf "$WORKOUT_RELEASE/storage"
-  ln -s "$root/storage" "$WORKOUT_RELEASE/storage"
-
-  local ruby
-  ruby=$(< "$WORKOUT_RELEASE/.ruby-version")
-  if [ ! -d "/usr/lib/fullstaq-ruby/versions/${ruby#ruby-}-jemalloc" ]; then
-    echo "The server has no $ruby. Set RUBY_VERSION in bin/setup-server and run it again." >&2
-    exit 1
-  fi
+  ln -s "$PWD/storage" "$WORKOUT_RELEASE/storage"
 
   workout bundle install
-  workout bundle exec bootsnap precompile --gemfile app/ lib/ config/
   workout bin/rails assets:precompile
-}
 
-back_up() {
-  local name
-  for name in $databases; do
-    if [ -f "$root/storage/$name.sqlite3" ]; then
-      mkdir -p "$backup"
-      sqlite3 "$root/storage/$name.sqlite3" "VACUUM INTO '$backup/$name.sqlite3'"
-    fi
-  done
-}
+  sudo systemctl stop workout.service
+  if [ -f storage/production.sqlite3 ]; then sqlite3 storage/production.sqlite3 "VACUUM INTO 'backups/$name.sqlite3'"; fi
+  workout bin/rails db:prepare
+  ln -sfn "$WORKOUT_RELEASE" current
+  sudo systemctl start workout.service
 
-restore() {
-  local name file
-  for name in $databases; do
-    file=$root/storage/$name.sqlite3
-    if [ -f "$backup/$name.sqlite3" ]; then
-      cp "$backup/$name.sqlite3" "$file.new" || return 1
-      rm -f "$file-wal" "$file-shm"
-      mv "$file.new" "$file"
-    else
-      # Created by this deploy
-      rm -f "$file" "$file-wal" "$file-shm"
-    fi
-  done
-}
-
-finish() {
-  local status=$?
-  trap - EXIT
-  if [ "$stage" = done ]; then exit "$status"; fi
-  [ "$status" != 0 ] || status=1
-  set +e
-
-  if [ "$stage" = start ]; then
-    step "The new version doesn't start or doesn't answer /up. The last log lines:"
-    sudo journalctl --unit=workout.service --lines=60 --no-pager
-    sudo systemctl stop workout.service
-  fi
-  if [ "$stage" = migrate ] || [ "$stage" = start ]; then
-    step "Putting the databases back"
-    if ! restore; then
-      echo "Could not restore the databases, so the app stays down. The backup is in $backup" >&2
-      exit "$status"
-    fi
-    rm -rf "$backup"
-    if [ -n "$previous" ]; then ln -sfn "$previous" "$root/current"; else rm -f "$root/current"; fi
-  fi
-  if [ "$stage" != build ] && [ -n "$previous" ]; then
-    sudo systemctl start workout.service || echo "The previous version doesn't start either" >&2
-  fi
-  discard "$release"
-  step "Deploy failed. ${previous:+Still live: ${previous##*/}}"
-  exit "$status"
-}
-
-discard() {
-  rm -rf "$root/releases/${1:?}"
-  git -C "$root/repo.git" update-ref -d "refs/releases/$1"
-}
-
-prune() {
-  local old
-  for old in $(ls "$root/releases" | head -n -5); do
-    [ "$old" = "$release" ] || discard "$old"
-  done
-  for old in $(ls "$root/backups" | head -n -10); do
-    rm -rf "$root/backups/${old:?}"
-  done
-}
-
-# Bash has read the whole script by now, and nothing in it may read the rest of stdin
-deploy < /dev/null
+  # Keep the last releases and backups
+  (cd releases && ls | head -n -3 | xargs -r rm -rf)
+  (cd backups && ls | head -n -10 | xargs -r rm -rf)
+  exit
+} < /dev/null
 REMOTE
