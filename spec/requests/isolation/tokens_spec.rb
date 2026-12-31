@@ -2,6 +2,7 @@
 module ToolCases
   ARGUMENTS = {
     "list_exercises" => -> { {} },
+    "create_exercise" => -> { {name: "Cable fly", primary_muscles: ["Chest"], laterality: "bilateral", measure: "reps", weighted: true} },
     "workout_history" => -> { {} },
     "get_workout" => -> { {id: workouts.robins_draft.id} },
     "create_workout" => -> { {name: "New", items: []} },
@@ -11,6 +12,7 @@ module ToolCases
   UNKNOWN = ->(result) { expect(result.dig("content", 0, "text")).to eq("id: there is no workout #{workouts.robins_draft.id}") }
   CHECKS = {
     "list_exercises" => ->(result) { expect(result["structuredContent"].to_json).not_to match(/Robin|user|workout/) },
+    "create_exercise" => ->(result) { expect(result["structuredContent"].to_json).not_to match(/Robin|user|workout/) },
     "workout_history" => ->(result) { expect(result["structuredContent"]["workouts"].pluck("id")).to eq([workouts.last_full_body_a.id]) },
     "get_workout" => UNKNOWN,
     "create_workout" => ->(result) { expect(Workout.find(result["structuredContent"]["id"]).user).to eq(users.laurin) },

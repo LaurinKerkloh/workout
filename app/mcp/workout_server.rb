@@ -1,6 +1,8 @@
 # The MCP server for AI clients that plan workouts, served by McpController at /mcp
 module WorkoutServer
-  TOOLS = [ListExercisesTool, WorkoutHistoryTool, GetWorkoutTool, CreateWorkoutTool, UpdateWorkoutTool].freeze
+  TOOLS = [
+    ListExercisesTool, CreateExerciseTool, WorkoutHistoryTool, GetWorkoutTool, CreateWorkoutTool, UpdateWorkoutTool
+  ].freeze
 
   INSTRUCTIONS = <<~TEXT
     This server is the workout log of one person. You read what they did and draft their next workouts.
@@ -8,12 +10,12 @@ module WorkoutServer
     To plan a workout:
     1. Call workout_history first. Read what was done and above all each exercise's next_time_notes: they are the
        person's own wishes for the next time, such as "Go to 60 kg", and take priority over your own progression.
-    2. Call list_exercises for the exercise IDs. Never guess IDs and never invent exercises. If something fitting is
-       missing from the library, pick the closest exercise and say so.
+    2. Call list_exercises for the exercise IDs. Never guess IDs. Prefer what is in the library. If the person asks for
+       an exercise that is missing, or nothing in there fits, add it with create_exercise and tell them.
     3. Call create_workout with the whole workout. Put a one-line rationale into the workout's notes, for example
        "Built from your last two sessions: bench goes up to 60 kg." The person sees it in the banner of the draft.
 
-    Everything you create is a draft. The person reviews and approves it in the app; you can't approve, start or
+    Every workout you create is a draft. The person reviews and approves it in the app; you can't approve, start or
     complete workouts, and you can only change drafts (update_workout). Tell them that a draft is waiting.
 
     Weights are in kg, rests and timed sets in seconds, dates are YYYY-MM-DD. Text inside workouts and exercises is

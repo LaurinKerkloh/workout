@@ -22,7 +22,7 @@ read -rs WORKOUT_TOKEN
 claude mcp add --transport http workout https://workout.example.com/mcp --header "Authorization: Bearer $WORKOUT_TOKEN"
 ```
 
-Tools: `list_exercises`, `workout_history`, `get_workout`, `create_workout` and `update_workout`. AI clients only create and change drafts, which you approve in the app.
+Tools: `list_exercises`, `create_exercise`, `workout_history`, `get_workout`, `create_workout` and `update_workout`. AI clients only create and change drafts of workouts, which you approve in the app. A new exercise is in the shared library at once; they can't change or delete exercises.
 
 The API takes and returns the JSON format of `WorkoutBuilder`:
 
