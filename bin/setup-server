@@ -1,0 +1,199 @@
+#!/bin/bash
+# Prepares a Debian 13 container for bin/deploy. Runs as root on the container; running it again is safe.
+# Piped over SSH from the Mac, with the public key that may deploy as the argument:
+#
+#   ssh root@192.168.0.171 'CADDY_IP=<ip of the Caddy server> bash -s' -- "$(cat ~/.ssh/id_ed25519.pub)" < bin/setup-server
+#
+# CADDY_IP closes port 3000 to everything else. Without it the port stays open to the whole network.
+set -euo pipefail
+
+RUBY_VERSION=4.0.10
+APP_HOST=${APP_HOST:-workout.kerk-loh.de}
+CADDY_IP=${CADDY_IP:-}
+ROOT=/srv/workout
+
+setup() {
+  local public_key="$*"
+
+  check "$public_key"
+  install_packages
+  create_user "$public_key"
+  create_environment
+  install_command
+  install_service
+  if [ -n "$CADDY_IP" ]; then restrict_port; fi
+
+  # Applies changes when the app already runs, does nothing before the first deploy
+  systemctl try-restart workout.service
+  echo "Done. Next: bin/deploy"
+}
+
+fail() {
+  echo "setup-server: $1" >&2
+  exit 1
+}
+
+check() {
+  [ "$(id -u)" = 0 ] || fail "run this as root on the container"
+  # shellcheck source=/dev/null
+  [ "$(. /etc/os-release && echo "$ID$VERSION_ID")" = debian13 ] || fail "this needs Debian 13"
+  [ "$(dpkg --print-architecture)" = amd64 ] || fail "Fullstaq Ruby has packages for amd64 only"
+  case $1 in
+    "") [ -s "$ROOT/.ssh/authorized_keys" ] || fail "pass your public SSH key as the argument" ;;
+    ssh-* | ecdsa-* | sk-*) ;;
+    *) fail "this isn't a public SSH key: $1" ;;
+  esac
+  if [ -n "$CADDY_IP" ] && ! [[ $CADDY_IP =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then fail "CADDY_IP isn't an IPv4 address: $CADDY_IP"; fi
+}
+
+install_packages() {
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q
+  apt-get install -qy --no-install-recommends \
+    build-essential ca-certificates curl git libyaml-dev nftables openssh-server openssl pkg-config sqlite3 sudo zlib1g-dev
+
+  # Prebuilt and linked to jemalloc. The checksum pins the key that signs the packages.
+  local key=/etc/apt/fullstaq-ruby.asc
+  curl -fsSL https://raw.githubusercontent.com/fullstaq-ruby/server-edition/main/fullstaq-ruby.asc -o "$key.new"
+  echo "2eeb722cb85186c9e6791b00be943566d89176de2c29d3ee49521f76559a341d  $key.new" | sha256sum --check --quiet || fail "the Fullstaq Ruby signing key has changed"
+  mv "$key.new" "$key"
+  chmod 644 "$key"
+  echo "deb [signed-by=$key] https://apt.fullstaqruby.org debian-13 main" > /etc/apt/sources.list.d/fullstaq-ruby.list
+  apt-get update -q
+  apt-get install -qy --no-install-recommends "fullstaq-ruby-$RUBY_VERSION-jemalloc"
+}
+
+create_user() {
+  id workout > /dev/null 2>&1 || useradd --system --user-group --home-dir "$ROOT" --shell /bin/bash workout
+  install -d -o workout -g workout -m 750 "$ROOT" "$ROOT"/{releases,storage,bundle}
+  install -d -o workout -g workout -m 700 "$ROOT"/{.ssh,backups}
+  [ -d "$ROOT/repo.git" ] || runuser -u workout -- git init --quiet --bare "$ROOT/repo.git"
+
+  local keys="$ROOT/.ssh/authorized_keys"
+  touch "$keys"
+  if [ -n "$1" ] && ! grep -qxF "$1" "$keys"; then echo "$1" >> "$keys"; fi
+  chown workout:workout "$keys"
+  chmod 600 "$keys"
+
+  # The only commands the deploy may run as root
+  cat > /etc/sudoers.d/workout.new << 'SUDOERS'
+workout ALL=(root) NOPASSWD: /usr/bin/systemctl start workout.service, \
+  /usr/bin/systemctl stop workout.service, \
+  /usr/bin/systemctl restart workout.service, \
+  /usr/bin/journalctl --unit=workout.service --lines=60 --no-pager
+SUDOERS
+  visudo -cqf /etc/sudoers.d/workout.new
+  chmod 440 /etc/sudoers.d/workout.new
+  mv /etc/sudoers.d/workout.new /etc/sudoers.d/workout
+}
+
+create_environment() {
+  if [ -e /etc/workout.env ]; then
+    echo "Keeping /etc/workout.env"
+    return
+  fi
+
+  install -o root -g workout -m 640 /dev/null /etc/workout.env.new
+  cat > /etc/workout.env.new << ENVIRONMENT
+# Read by the shell in /usr/local/bin/workout. Restart workout.service after a change.
+# A new SECRET_KEY_BASE signs everybody out.
+SECRET_KEY_BASE=$(openssl rand -hex 64)
+APP_HOST=$APP_HOST
+ENVIRONMENT
+  mv /etc/workout.env.new /etc/workout.env
+}
+
+install_command() {
+  cat > /usr/local/bin/workout.new << 'COMMAND'
+#!/bin/bash
+# Runs a command as the app: its user, directory, Ruby, gems and environment. Example: workout bin/rails console
+set -euo pipefail
+
+if [ "$(id -un)" != workout ]; then exec runuser -u workout -- "$0" "$@"; fi
+
+# -P, so a running process stays in its release when a deploy moves the link
+cd -P "${WORKOUT_RELEASE:-/srv/workout/current}"
+
+set -a
+. /etc/workout.env
+HOME=/srv/workout
+RAILS_ENV=production
+BUNDLE_DEPLOYMENT=1
+BUNDLE_PATH=/srv/workout/bundle
+BUNDLE_WITHOUT=development:test
+version=$(< .ruby-version)
+PATH=/usr/lib/fullstaq-ruby/versions/${version#ruby-}-jemalloc/bin:$PATH
+set +a
+
+exec "$@"
+COMMAND
+  chmod 755 /usr/local/bin/workout.new
+  mv /usr/local/bin/workout.new /usr/local/bin/workout
+}
+
+install_service() {
+  # Left out on purpose:
+  # - PrivateDevices, ProtectProc, ProtectKernel* and ProtectControlGroups: whether they work in an unprivileged
+  #   container depends on its AppArmor profile, and the container already keeps the app away from the host
+  # - MemoryDenyWriteExecute: YJIT writes machine code
+  cat > /etc/systemd/system/workout.service << 'UNIT'
+[Unit]
+Description=Workout app (Puma and Solid Queue)
+After=network.target
+ConditionPathExists=/srv/workout/current
+
+[Service]
+Type=notify
+User=workout
+Group=workout
+Environment=PORT=3000 SOLID_QUEUE_IN_PUMA=true BOOTSNAP_READONLY=true
+ExecStart=/usr/local/bin/workout bundle exec puma
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=90
+TimeoutStopSec=30
+# Puma stops Solid Queue itself
+KillMode=mixed
+UMask=0027
+
+# The app can only write its databases, not its own code
+ProtectSystem=strict
+ReadWritePaths=/srv/workout/storage
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --quiet workout.service
+}
+
+restrict_port() {
+  cat > /etc/nftables.conf << RULES
+#!/usr/sbin/nft -f
+# Puma trusts the proxy headers of whoever connects, so only Caddy may.
+# Created and deleted first, so that loading this again replaces the table and leaves other rules alone.
+table inet workout
+delete table inet workout
+table inet workout {
+  chain input {
+    type filter hook input priority filter; policy accept;
+    iif "lo" accept
+    ip saddr $CADDY_IP tcp dport 3000 accept
+    tcp dport 3000 drop
+  }
+}
+RULES
+  systemctl enable --quiet nftables.service
+  systemctl reload-or-restart nftables.service
+}
+
+# Called on the last line, so that a dropped connection can't run half a script, and without the script as stdin
+setup "$@" < /dev/null

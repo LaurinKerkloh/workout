@@ -69,3 +69,7 @@ docker run -d --name workout -p 127.0.0.1:8080:80 -v workout_storage:/rails/stor
 ```
 
 `APP_HOST` is the public host name, used in links in emails. Password reset emails also need `config.action_mailer.smtp_settings` in `config/environments/production.rb`. Without it, change the password in `bin/rails console`.
+
+## Deployment
+
+`bin/setup-server` prepares a Debian 13 container once, `bin/deploy` puts the committed `main` on it. No Docker and no `master.key` on the server. [docs/deployment.md](docs/deployment.md) has the steps, rollback, backups and common failures.
