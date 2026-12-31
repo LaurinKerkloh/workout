@@ -33,5 +33,21 @@
   <% end %>
 </section>
 
+<section class="app-group" aria-labelledby="tokens-heading">
+  <h2 class="wk-overline" id="tokens-heading">API tokens</h2>
+  <p class="wk-caption">For AI clients and scripts, which act as you.</p>
+  <% @api_tokens.each do |api_token| %>
+    <div class="wk-row">
+      <span class="wk-row__name app-token-name"><%= api_token.name %></span>
+      <%= render ButtonComponent.new("Revoke", variant: :danger, size: :sm, href: api_token_path(api_token), method: :delete,
+        aria: {label: "Revoke #{api_token.name}"}, data: {turbo_confirm: "Revoke #{api_token.name}? Whatever uses it loses access."}) %>
+      <span class="wk-caption">
+        Created <%= ago(api_token.created_at) %> · <%= api_token.last_used_at ? "last used #{ago(api_token.last_used_at)}" : "never used" %>
+      </span>
+    </div>
+  <% end %>
+  <%= render ButtonComponent.new("New token", icon: :plus, block: true, href: new_api_token_path) %>
+</section>
+
 <%# Without Turbo: a full page load also drops its cached copies of signed-in pages %>
 <%= button_to "Sign out", session_path, method: :delete, class: "wk-btn wk-btn--secondary wk-btn--block", form: {data: {turbo: false}} %>

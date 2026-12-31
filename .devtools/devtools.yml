@@ -12,8 +12,6 @@ processes:
 env:
   HOST: "{host}"
   HERB_DEV_PORT: "{port.herb}"
-  # Not a secret: only protects local development data
-  MCP_TOKEN: development-only-token-for-mcp-and-api
 
 # Nothing to share with a shell: PORT only matters to the server
 env_files: []

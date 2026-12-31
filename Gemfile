@@ -67,5 +67,6 @@ gem "view_component", ">= 4.25"
 gem "reactionview", ">= 0.6.3"
 gem "mcp", ">= 1.15"
 gem "positioning", ">= 0.5.1"
+gem "pundit", ">= 2.5"
 
 gem "lookbook", ">= 2.3", group: :development

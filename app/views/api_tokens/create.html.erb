@@ -1,0 +1,22 @@
+<% content_for :title, "Token created" %>
+<%# Turbo would keep a copy of the page with the token %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+<% content_for :header do %>
+  <%= render AppBarComponent.new(title: "Token created", back_href: settings_path) %>
+<% end %>
+
+<section class="app-group" aria-labelledby="token-heading">
+  <h2 class="wk-overline" id="token-heading"><%= @api_token.name %></h2>
+  <code class="app-token"><%= @api_token.token %></code>
+  <p class="body">Copy the token now. It is shown only this once.</p>
+</section>
+
+<section class="app-group" aria-labelledby="address-heading">
+  <h2 class="wk-overline" id="address-heading">MCP server</h2>
+  <code class="app-token"><%= mcp_url %></code>
+  <p class="wk-caption">The token goes into the Authorization header, after the word Bearer.</p>
+</section>
+
+<%= render ButtonComponent.new("Done", block: true, href: settings_path) %>

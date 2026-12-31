@@ -1,4 +1,4 @@
-RSpec.describe "Workouts API", :api_token do
+RSpec.describe "Workouts API" do
   let(:plan) { {name: "Push", items: [performance_of(exercises.dip, {reps: 8})]} }
 
   def request_json(verb, path, params = nil)

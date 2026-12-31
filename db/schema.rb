@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
+  create_table "api_tokens", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
+    t.index ["user_id", "name"], name: "index_api_tokens_on_user_id_and_name", unique: true
+  end
+
   create_table "exercise_groups", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -134,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120001) do
     t.check_constraint "status != 'draft' OR started_at IS NULL", name: "workouts_draft_not_started"
   end
 
+  add_foreign_key "api_tokens", "users"
   add_foreign_key "exercise_muscles", "exercises"
   add_foreign_key "exercise_muscles", "muscle_groups"
   add_foreign_key "exercise_sets", "performances"

@@ -11,14 +11,9 @@ Development sign-in: `laurin@example.com` / `password`.
 
 ## AI clients and API
 
-An MCP server at `/mcp` and a small JSON API share one static bearer token of at least 32 characters. Without one, both answer 401 to everything. Set it as `MCP_TOKEN` in the server's environment, which wins, or as `mcp_token` in the credentials:
+An MCP server at `/mcp` and a small JSON API take bearer tokens. A token belongs to a user, and whatever uses it acts as that user. Create and revoke yours in the app under Settings → API tokens. A token is shown once: only a digest is stored.
 
-```sh
-bin/rails secret                 # makes a token
-bin/rails credentials:edit       # mcp_token: …
-```
-
-`bindev` sets a token for local use (`.devtools/devtools.yml`); with `bin/dev`, pass `MCP_TOKEN` yourself.
+`bin/rails db:seed:replant` gives the development user the token `development-only-token-for-mcp-and-api`. It replaces all data in the development database.
 
 Connect Claude Code. The token ends up in Claude Code's config, and reading it from a variable keeps it out of the shell history:
 

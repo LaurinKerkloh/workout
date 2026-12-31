@@ -1,5 +1,6 @@
 class SettingsController < ApplicationController
   def show
+    @api_tokens = current_user.api_tokens.order(:name)
   end
 
   def update

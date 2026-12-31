@@ -1,4 +1,4 @@
-RSpec.describe "MCP server", :api_token do
+RSpec.describe "MCP server" do
   let(:plan) { {name: "Push", notes: "Dips after a break.", items: [performance_of(exercises.dip, {reps: 8, weight: 2.5})]} }
 
   describe "protocol" do
