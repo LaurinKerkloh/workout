@@ -1,6 +1,6 @@
 class Workouts::ApprovalsController < ApplicationController
   def create
-    workout = Workout.find(params[:workout_id])
+    workout = authorize(policy_scope(Workout).find(params[:workout_id]), :update?)
     workout.approve!
     redirect_to workout, notice: "Approved as planned"
   end

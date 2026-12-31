@@ -1,16 +1,18 @@
 class ExercisesController < ApplicationController
   before_action :set_exercise, only: %i[edit update destroy]
+  skip_after_action :verify_policy_scoped, only: %i[new create]
 
   def index
-    @exercises = Exercise.for_library.name_contains(params[:name].to_s.squish)
+    authorize Exercise
+    @exercises = policy_scope(Exercise).for_library.name_contains(params[:name].to_s.squish)
   end
 
   def new
-    @exercise = Exercise.new
+    @exercise = authorize(Exercise.new)
   end
 
   def create
-    @exercise = Exercise.new(exercise_params)
+    @exercise = authorize(Exercise.new(exercise_params))
     save_and_return_to_library
   end
 
@@ -33,7 +35,7 @@ class ExercisesController < ApplicationController
   private
 
   def set_exercise
-    @exercise = Exercise.find(params[:id])
+    @exercise = authorize(policy_scope(Exercise).find(params[:id]))
   end
 
   def exercise_params

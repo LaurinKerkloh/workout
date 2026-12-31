@@ -151,7 +151,7 @@ RSpec.describe Workout do
   it "deletes everything with it, even when completed" do
     deleted = [workout, workouts.last_full_body_a].each(&:destroy!).map(&:id)
 
-    expect(Item.where(workout_id: deleted)).to be_empty
-    expect([Performance, ExerciseSet].map(&:count)).to eq([Item.performances.count, Workout.all.sum { it.sets.size }])
+    expect([Item.where(workout_id: deleted).count, Performance.count, ExerciseSet.count])
+      .to eq([0, Item.performances.count, described_class.all.sum { it.sets.size }])
   end
 end

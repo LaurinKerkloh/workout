@@ -16,6 +16,6 @@ class ExerciseSetsController < ApplicationController
   private
 
   def set_exercise_set
-    @set = ExerciseSet.find(params[:id])
+    @set = authorize(policy_scope(ExerciseSet).find(params[:id]))
   end
 end

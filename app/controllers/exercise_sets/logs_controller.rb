@@ -24,7 +24,7 @@ class ExerciseSets::LogsController < ApplicationController
   private
 
   def set_workout
-    @set = ExerciseSet.find(params[:exercise_set_id])
+    @set = authorize(policy_scope(ExerciseSet).find(params[:exercise_set_id]), :update?)
     @workout = @set.workout
   end
 
