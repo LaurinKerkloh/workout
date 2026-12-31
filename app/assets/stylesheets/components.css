@@ -101,6 +101,7 @@ a.wk-nextup { color: var(--ink); text-decoration: none; }
 
 /* ---------- Stepper ---------- */
 input.wk-stepper__value { width: 100%; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); appearance: none; }
+input.wk-stepper__value::placeholder { color: var(--ink-muted); opacity: 1; }
 .wk-stepper button { touch-action: manipulation; }
 
 /* ---------- Sheet ---------- */

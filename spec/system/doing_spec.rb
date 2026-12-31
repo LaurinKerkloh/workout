@@ -49,7 +49,7 @@ RSpec.describe "Doing a workout" do
     click_button "Decrease reps"
     click_button "Log set"
 
-    expect(page).to have_text(/rest between rounds/i)
+    expect(page).to have_css("[role=timer][aria-label=Rest]")
     expect(page).to have_text("Logged · Dip set 1 · 7 reps")
     click_button "Undo"
     expect(now).to have_text("Dip").and have_field("Reps", with: "7")
@@ -311,7 +311,7 @@ RSpec.describe "Doing a workout" do
         expect(page).to have_css(".wk-timer", text: /get ready/i).and have_button("Stop and log", disabled: true)
         expect(page).to have_css(".wk-timer", text: /work/i, wait: 7)
 
-        expect(page).to have_text(/rest between sets/i, wait: 5)
+        expect(page).to have_css("[role=timer][aria-label=Rest]", wait: 5)
         expect(page).to have_text("Logged · Plank set 1 · 0:02")
         expect(page.evaluate_script("window.beeps")).to eq(3)
       end

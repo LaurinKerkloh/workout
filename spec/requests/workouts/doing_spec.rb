@@ -244,7 +244,7 @@ RSpec.describe "Doing a workout" do
       travel(30.seconds) { get workout_rest_path(workout) }
 
       ends_at = ((set("Bench press 1").completed_at + 120.seconds).to_f * 1000).round
-      expect(response.body).to have_css("[data-rest-timer-ends-at-value='#{ends_at}']", text: "Rest between sets")
+      expect(response.body).to have_css("[data-rest-timer-ends-at-value='#{ends_at}']", text: "Rest")
     end
 
     it "shows what was logged and what is next", :aggregate_failures do

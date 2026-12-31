@@ -42,7 +42,7 @@ RSpec.describe Workout do
         [performance.exercise.primary_muscles, performance.exercise.exercise_group.name, performance.last_performance&.workout]
         performance.sets.each { performance.last_set_for(it) }
       end
-      workout.sets.each { workout.rest_after(it)&.label }
+      workout.sets.each { workout.rest_after(it)&.next_set&.exercise }
       workout.superset_items.each { [it.superset_letter, it.superset.rounds, it.sets_count] }
     end
 

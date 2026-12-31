@@ -6,19 +6,19 @@ RSpec.describe Workout::Rest do
   end
 
   it "rests between sets" do
-    expect(rest_after("Bench press 1")).to have_attributes(seconds: 120, kind: :sets, label: "Rest between sets")
+    expect(rest_after("Bench press 1").seconds).to eq(120)
   end
 
-  it "rests after the exercise, named after the next one" do
-    expect(rest_after("Bench press 2")).to have_attributes(seconds: 150, kind: :item, label: "Rest between exercises")
+  it "rests after the exercise" do
+    expect(rest_after("Bench press 2").seconds).to eq(150)
   end
 
   it "takes the exercise's own rest within a superset round" do
-    expect(rest_after("Pull-up 1")).to have_attributes(seconds: 15, kind: :item, label: "Rest between exercises")
+    expect(rest_after("Pull-up 1").seconds).to eq(15)
   end
 
   it "rests between rounds" do
-    expect(rest_after("Dip 1")).to have_attributes(seconds: 90, kind: :rounds, label: "Rest between rounds")
+    expect(rest_after("Dip 1").seconds).to eq(90)
   end
 
   it "rests between rounds when only one exercise is left" do
@@ -26,11 +26,11 @@ RSpec.describe Workout::Rest do
       performance_of(exercises.dip, {reps: 1}, {reps: 1}, {reps: 1}, rest_between_sets: 5), performance_of(exercises.pull_up, {reps: 1})
     ]})
 
-    expect(long.start!.rest_after(log_until(long, "Dip 2"))).to have_attributes(kind: :rounds, seconds: 90)
+    expect(long.start!.rest_after(log_until(long, "Dip 2")).seconds).to eq(90)
   end
 
   it "takes the superset's rest after its last round" do
-    expect(rest_after("Pull-up 2")).to have_attributes(seconds: 100, kind: :item, label: "Rest between exercises")
+    expect(rest_after("Pull-up 2").seconds).to eq(100)
   end
 
   it "doesn't rest between sides" do
@@ -38,11 +38,11 @@ RSpec.describe Workout::Rest do
   end
 
   it "rests between unilateral sets after the second side" do
-    expect(rest_after("Bulgarian split squat 1 right")).to have_attributes(seconds: 80, kind: :sets)
+    expect(rest_after("Bulgarian split squat 1 right").seconds).to eq(80)
   end
 
   it "takes the exercise's rest when the section has none" do
-    expect(rest_after("Bulgarian split squat 2 right")).to have_attributes(seconds: 70, label: "Rest between exercises")
+    expect(rest_after("Bulgarian split squat 2 right").seconds).to eq(70)
   end
 
   it "prefers the section's rest when that is finished, too" do

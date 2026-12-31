@@ -1,11 +1,11 @@
-Workout::Rest = Data.define(:seconds, :kind, :started_at, :next_set) do
+Workout::Rest = Data.define(:seconds, :started_at, :next_set) do
   # nil when there is no rest between the two sets
   def self.between(set, next_set, started_at: nil)
-    seconds, kind = pick(set, next_set)
-    new(seconds:, kind:, started_at:, next_set:) if seconds&.positive?
+    seconds = seconds_between(set, next_set)
+    new(seconds:, started_at:, next_set:) if seconds&.positive?
   end
 
-  def self.pick(set, next_set)
+  def self.seconds_between(set, next_set)
     item, next_item = set.item, next_set.item
     same_number = set.number == next_set.number
     superset = item.parent_item if item.parent_item&.superset?
@@ -13,14 +13,14 @@ Workout::Rest = Data.define(:seconds, :kind, :started_at, :next_set) do
     if item == next_item && same_number # the other side
       nil
     elsif superset && superset == next_item.parent_item
-      same_number ? [item.rest_after_seconds, :item] : [superset.superset.rest_between_rounds, :rounds]
+      same_number ? item.rest_after_seconds : superset.superset.rest_between_rounds
     elsif item == next_item
-      [set.performance.rest_between_sets, :sets]
+      set.performance.rest_between_sets
     else
-      [seconds_after(superset || item, next_item), :item]
+      seconds_after(superset || item, next_item)
     end
   end
-  private_class_method :pick
+  private_class_method :seconds_between
 
   # Leaving a section, its own rest wins if it has one
   def self.seconds_after(item, next_item)
@@ -29,14 +29,6 @@ Workout::Rest = Data.define(:seconds, :kind, :started_at, :next_set) do
     (leaves_section && section.rest_after_seconds.nonzero?) || item.rest_after_seconds
   end
   private_class_method :seconds_after
-
-  def label
-    case kind
-    when :sets then "Rest between sets"
-    when :rounds then "Rest between rounds"
-    when :item then "Rest between exercises"
-    end
-  end
 
   def ends_at = started_at && (started_at + seconds)
 

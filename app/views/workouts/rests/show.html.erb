@@ -4,7 +4,7 @@
 <div class="doing-rest">
   <%= render "workouts/logged_set", set: logged, notes: true, from: "rest" %>
   <%= render RestTimerComponent.new(
-    label: @rest.label, seconds: @rest.seconds, ends_at: @rest.ends_at,
+    label: "Rest", seconds: @rest.seconds, ends_at: @rest.ends_at,
     key: "#{logged.id}-#{logged.completed_at.to_f}",
     data: {controller: "visit", visit_url_value: workout_run_path(@workout), action: "rest-timer:finished->visit#go"}
   ) %>
