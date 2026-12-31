@@ -1,6 +1,16 @@
 Capybara.enable_aria_label = true
 
+module SheetHelpers
+  # The sheet focuses its title when it opens, and Turbo does so again a frame later. What's typed before that gets lost.
+  def wait_for_sheet
+    expect(page).to have_css("dialog h2:focus")
+    page.evaluate_async_script("requestAnimationFrame(() => requestAnimationFrame(arguments[0]))")
+  end
+end
+
 RSpec.configure do |config|
+  config.include SheetHelpers, type: :system
+
   config.before(:each, type: :system) do |example|
     # Phone-sized: the app is designed for 390px wide screens
     driven_by :selenium, using: :headless_chrome, screen_size: [390, 844] do |options|

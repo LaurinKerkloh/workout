@@ -12,9 +12,6 @@ RSpec.describe "Planning" do
     exercises.each { |exercise| find("label.wk-option", text: exercise.name).click }
   end
 
-  # Turbo moves the focus to the title one frame after the sheet shows up
-  def wait_for_sheet = expect(page).to(have_css("dialog h2:focus"))
-
   def scroll_position = page.evaluate_script("window.scrollY")
 
   # Drags the handle of one item in steps, like a finger would. In a tall window, so that the page doesn't scroll. `to` is an element, `at` where in it.
