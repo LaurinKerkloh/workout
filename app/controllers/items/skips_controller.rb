@@ -9,7 +9,7 @@ class Items::SkipsController < ApplicationController
   private
 
   def set_workout
-    @item = Item.performances.find(params[:item_id])
+    @item = authorize(policy_scope(Item).performances.find(params[:item_id]), :update?)
     @workout = @item.workout
   end
 end

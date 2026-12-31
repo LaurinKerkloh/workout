@@ -37,6 +37,9 @@ module WorkoutApp
     # in config/environments, which are processed later.
     #
     config.time_zone = "Berlin"
+
+    # Not 403, which would reveal that the record exists
+    config.action_dispatch.rescue_responses["Pundit::NotAuthorizedError"] = :not_found
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

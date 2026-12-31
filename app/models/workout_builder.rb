@@ -24,11 +24,11 @@ class WorkoutBuilder
   READ_ONLY_SET_KEYS = %w[id number status completed_at].freeze
 
   class << self
-    def create!(attributes, status:)
+    def create!(attributes, user:, status:)
       raise Invalid, "status: must be draft or planned" unless STATUSES.include?(status.to_s)
 
       Workout.transaction do
-        workout = Workout.new(status:)
+        workout = Workout.new(user:, status:)
         new(workout, attributes).save!
         Workout.with_tree.find(workout.id)
       end
@@ -54,7 +54,7 @@ class WorkoutBuilder
 
     def copy!(workout)
       attributes = serialize(workout).except("scheduled_on")
-      create!(attributes.merge("items" => without_notes(attributes["items"])), status: :planned)
+      create!(attributes.merge("items" => without_notes(attributes["items"])), user: workout.user, status: :planned)
     end
 
     def serialize(workout) = Serializer.new(workout).to_h

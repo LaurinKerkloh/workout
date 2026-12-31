@@ -2,6 +2,9 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy]
   resources :passwords, only: %i[new create edit update], param: :token
   resource :settings, only: %i[show update]
+  resources :api_tokens, only: %i[new create destroy]
+  # The page with a new token has this address, and going back to it can't show the token again
+  get "api_tokens", to: redirect("/settings")
 
   root "workouts#index"
 

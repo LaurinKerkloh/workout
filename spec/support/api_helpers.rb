@@ -1,15 +1,9 @@
 module ApiHelpers
-  TOKEN = "test-token-that-is-long-enough-0123456789"
-
-  def with_token(token = TOKEN)
-    previous = ENV["MCP_TOKEN"]
-    ENV["MCP_TOKEN"] = token
-    yield
-  ensure
-    ENV["MCP_TOKEN"] = previous
+  def token_of(user)
+    (@tokens ||= {})[user.id] ||= user.api_tokens.create!(name: "Spec").token
   end
 
-  def token_headers(token = TOKEN)
+  def token_headers(token = token_of(users.laurin))
     {"Authorization" => "Bearer #{token}", "Accept" => "application/json, text/event-stream"}
   end
 
@@ -28,5 +22,4 @@ end
 
 RSpec.configure do |config|
   config.include ApiHelpers, type: :request
-  config.around(:each, :api_token) { |example| with_token { example.run } }
 end

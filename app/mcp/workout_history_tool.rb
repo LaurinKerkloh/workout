@@ -29,9 +29,9 @@ class WorkoutHistoryTool < ApplicationTool
   class << self
     private
 
-    def run(arguments)
+    def run(arguments, user)
       input_schema.validate_arguments(arguments)
-      workouts = WorkoutSearch.new(status: "completed", **arguments).workouts.with_tree
+      workouts = WorkoutSearch.new(Pundit.policy_scope!(user, Workout), status: "completed", **arguments).workouts.with_tree
 
       {workouts: workouts.map { WorkoutBuilder.log(it).except("status") }}
     end

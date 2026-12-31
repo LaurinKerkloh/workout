@@ -5,21 +5,26 @@ module TokenAuthentication
   MAX_BODY_SIZE = 1.megabyte
 
   included do
-    # Counts only failed attempts, so nobody can lock out the client that has the token
-    rate_limit to: 10, within: 1.minute, scope: "api-token", with: :too_many_attempts, unless: :valid_token?
+    # Counts only failed attempts, so nobody can lock out a client that has a token
+    rate_limit to: 10, within: 1.minute, scope: "api-token", with: :too_many_attempts, unless: :api_token
     before_action :require_token, :limit_body_size
   end
 
   private
 
-  def valid_token? = ApiToken.valid?(bearer_token)
+  def current_user = api_token&.user
+
+  def api_token
+    return @api_token if defined?(@api_token)
+
+    @api_token = ApiToken.authenticate(bearer_token)
+  end
 
   def bearer_token = request.authorization.to_s[/\ABearer +(\S+)\z/i, 1]
 
   def require_token
-    return if valid_token?
+    return api_token.record_use if api_token
 
-    logger.error "MCP_TOKEN is missing or shorter than #{ApiToken::MIN_LENGTH} characters" unless ApiToken.configured?
     response.headers["WWW-Authenticate"] = %(Bearer realm="Workout"#{', error="invalid_token"' if bearer_token})
     render json: {error: "A valid bearer token is required"}, status: :unauthorized
   end

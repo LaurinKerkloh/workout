@@ -4,7 +4,9 @@ class Workout::Overview
 
   attr_reader :page
 
-  def initialize(page: nil)
+  # workouts: the ones to list, all of them the user may see
+  def initialize(workouts, page: nil)
+    @workouts = workouts
     @page = page.to_s.to_i.clamp(1, 100_000)
   end
 
@@ -26,10 +28,10 @@ class Workout::Overview
   private
 
   def open
-    @open ||= Workout.for_list.where.not(status: :completed).to_a
+    @open ||= @workouts.for_list.where.not(status: :completed).to_a
   end
 
   def done_with_next
-    @done_with_next ||= Workout.for_list.completed.offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
+    @done_with_next ||= @workouts.for_list.completed.offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
   end
 end

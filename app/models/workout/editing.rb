@@ -41,7 +41,7 @@ module Workout::Editing
   end
 
   def prefilled_sets(exercise)
-    last = Performance.last_by_exercise([exercise.id], before: started_at)[exercise.id]
+    last = Performance.last_by_exercise([exercise.id], workout: self)[exercise.id]
     rounds = last ? last.sets.select(&:done?).group_by(&:number).values : Array.new(DEFAULT_SETS) { [] }
 
     rounds.flat_map.with_index(1) do |done, number|

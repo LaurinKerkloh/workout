@@ -5,7 +5,7 @@ class ListExercisesTool < ApplicationTool
   title "List exercises"
   description <<~TEXT
     The exercise library. Call it before create_workout or update_workout: their exercise_id must come from here.
-    Without filters it returns the whole library; filters are combined.
+    All users of the app share it, including its notes. Without filters it returns the whole library; filters are combined.
 
     laterality: "unilateral" exercises are done left and right, one planned set covers both sides.
     measure: "reps" exercises need reps in every set, "time" exercises need seconds.
@@ -25,15 +25,15 @@ class ListExercisesTool < ApplicationTool
   class << self
     private
 
-    def run(arguments)
+    def run(arguments, user)
       input_schema.validate_arguments(arguments)
-      exercises = search(**arguments).preload(:exercise_group, exercise_muscles: :muscle_group).order(:name).load
+      exercises = search(Pundit.policy_scope!(user, Exercise), **arguments)
+        .preload(:exercise_group, exercise_muscles: :muscle_group).order(:name).load
 
       {total: exercises.size, exercises: exercises.first(MAX_EXERCISES).map { serialize(it) }}
     end
 
-    def search(name: nil, muscle: nil, group: nil)
-      scope = Exercise.all
+    def search(scope, name: nil, muscle: nil, group: nil)
       scope = scope.name_contains(name) if name.present?
       scope = scope.where(id: named(MuscleGroup, muscle, "muscle").exercise_muscles.select(:exercise_id)) if muscle.present?
       scope = scope.where(exercise_group: named(ExerciseGroup, group, "group")) if group.present?

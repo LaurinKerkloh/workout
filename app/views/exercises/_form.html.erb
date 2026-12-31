@@ -26,7 +26,7 @@
   <%= render FieldComponent.new(label: "About", name: "exercise[about]", value: exercise.about, type: :textarea,
     error: exercise.errors[:about], hint: "How it's done.", input: {maxlength: 5000}) %>
   <%= render FieldComponent.new(label: "Notes", name: "exercise[notes]", value: exercise.notes, type: :textarea,
-    error: exercise.errors[:notes], input: {maxlength: 5000}) %>
+    error: exercise.errors[:notes], hint: "Everyone who uses the app sees these. Your own go into a workout.", input: {maxlength: 5000}) %>
 <% end %>
 
 <% content_for :actions do %>

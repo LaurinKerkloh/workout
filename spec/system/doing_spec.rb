@@ -52,6 +52,7 @@ RSpec.describe "Doing a workout" do
     # Correcting a logged set
     expect(now).to have_text(/round 2 of 2/i)
     click_link "7 done"
+    wait_for_sheet
     fill_in "Reps", with: "9\t"
     click_button "Save"
     expect(page).to have_link("9 done")

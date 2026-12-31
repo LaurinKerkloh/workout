@@ -11,7 +11,7 @@ module WorkoutInProgress
   private
 
   def set_workout
-    @workout = Workout.with_tree.find(params[:workout_id])
+    @workout = authorize(policy_scope(Workout).with_tree.find(params[:workout_id]), :update?)
   end
 
   def require_workout_in_progress

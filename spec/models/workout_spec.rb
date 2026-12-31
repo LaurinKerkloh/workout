@@ -2,12 +2,16 @@ RSpec.describe Workout do
   let(:workout) { workouts.full_body_a }
 
   describe "validations" do
+    it "requires a user" do
+      expect(described_class.new(name: "Legs").tap(&:validate).errors.attribute_names).to eq([:user])
+    end
+
     it "requires a name" do
-      expect(described_class.new(name: " ")).not_to be_valid
+      expect(users.laurin.workouts.new(name: " ")).not_to be_valid
     end
 
     it "rejects an unknown status" do
-      expect(described_class.new(name: "Legs", status: "archived")).not_to be_valid
+      expect(users.laurin.workouts.new(name: "Legs", status: "archived")).not_to be_valid
     end
   end
 
@@ -17,7 +21,7 @@ RSpec.describe Workout do
       build_workout(name: "Now").start!
       complete_workout(build_workout(performance_of(exercises.dip, {reps: 1}), name: "Long ago"), started_at: 1.year.ago, minutes: 5)
 
-      expect(described_class.for_list.map(&:name))
+      expect(users.laurin.workouts.for_list.map(&:name))
         .to eq(["Now", "Full body B", "Full body A", "Tomorrow", "Someday", "Full body A", "Long ago"])
     end
 
@@ -145,9 +149,9 @@ RSpec.describe Workout do
   end
 
   it "deletes everything with it, even when completed" do
-    workouts.last_full_body_a.destroy!
-    workout.destroy!
+    deleted = [workout, workouts.last_full_body_a].each(&:destroy!).map(&:id)
 
-    expect([Item, Performance, ExerciseSet].map(&:count)).to eq([1, 1, 1])
+    expect([Item.where(workout_id: deleted).count, Performance.count, ExerciseSet.count])
+      .to eq([0, Item.performances.count, described_class.all.sum { it.sets.size }])
   end
 end

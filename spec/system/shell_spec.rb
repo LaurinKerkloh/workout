@@ -34,7 +34,7 @@ RSpec.describe "App shell" do
     expect(cached - ["/offline.html"]).to all(start_with("/assets/"))
 
     # Chrome's offline mode doesn't reach the worker's own requests, so the server hangs up instead
-    allow_any_instance_of(SettingsController).to receive(:show) { it.request.env["rack.hijack"].call.close } # rubocop:disable RSpec/AnyInstance
+    allow_any_instance_of(SettingsController).to receive(:process_action) { it.request.env["rack.hijack"].call.close } # rubocop:disable RSpec/AnyInstance
     visit settings_path
     expect(page).to have_css("h1", text: "You are offline")
   end

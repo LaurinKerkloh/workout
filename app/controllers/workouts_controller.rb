@@ -1,18 +1,21 @@
 class WorkoutsController < ApplicationController
   before_action :set_workout, only: %i[edit update destroy]
+  skip_after_action :verify_policy_scoped, only: :create
 
   def index
-    @overview = Workout::Overview.new(page: params[:page])
+    authorize Workout
+    @overview = Workout::Overview.new(policy_scope(Workout), page: params[:page])
   end
 
   def show
-    @workout = Workout.with_tree.find(params[:id])
+    @workout = authorize(policy_scope(Workout).with_tree.find(params[:id]))
     Performance.preload_last(@workout.performances) unless @workout.completed?
     render screen
   end
 
   def create
-    redirect_to Workout.plan!
+    authorize Workout
+    redirect_to current_user.workouts.plan!
   end
 
   # The menu sheet
@@ -33,7 +36,7 @@ class WorkoutsController < ApplicationController
   private
 
   def set_workout
-    @workout = Workout.find(params[:id])
+    @workout = authorize(policy_scope(Workout).find(params[:id]))
   end
 
   def screen

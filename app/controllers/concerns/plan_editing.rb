@@ -19,7 +19,7 @@ module PlanEditing
       format.turbo_stream do
         next head :no_content if workout.completed?
 
-        @workout = Workout.with_tree.find(workout.id)
+        @workout = policy_scope(Workout).with_tree.find(workout.id)
         Performance.preload_last(@workout.performances)
         item = @workout.items.find { it.id == item.id } if item
         render "workouts/plan_changed", locals: {sheet:, item:, set:, added:}
@@ -38,5 +38,7 @@ module PlanEditing
 
   def sheet_workout = item.workout
 
-  def item = @item ||= Workout.tree_item(params[:item_id] || params[:id])
+  def item
+    @item ||= authorize(policy_scope(Workout).tree_item(params[:item_id] || params[:id]), :update?)
+  end
 end

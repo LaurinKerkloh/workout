@@ -1,5 +1,10 @@
 class SettingsController < ApplicationController
+  # The theme is only a cookie of this browser
+  skip_after_action :verify_authorized
+  skip_after_action :verify_policy_scoped, only: :update
+
   def show
+    @api_tokens = policy_scope(ApiToken).order(:name)
   end
 
   def update

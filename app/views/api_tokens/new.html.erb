@@ -1,0 +1,18 @@
+<% content_for :title, "New token" %>
+<% content_for :header do %>
+  <%= render AppBarComponent.new(title: "New token", back_href: settings_path) %>
+<% end %>
+
+<p class="body">With a token, Claude or a script can read your workouts and draft new ones as you.</p>
+
+<%# Without Turbo: it only takes redirects as the answer to a form, and the token comes with the answer %>
+<%= form_with model: @api_token, id: "api-token-form", class: "app-form", data: {turbo: false} do %>
+  <%= render FieldComponent.new(label: "Name", name: "api_token[name]", value: @api_token.name, error: @api_token.errors[:name],
+    hint: "Where you use it, like Claude on the laptop.", input: {required: true, maxlength: 100, autocomplete: "off"}) %>
+<% end %>
+
+<% content_for :actions do %>
+  <%= render ActionBarComponent.new do %>
+    <%= render ButtonComponent.new("Create token", variant: :primary, type: :submit, form: "api-token-form") %>
+  <% end %>
+<% end %>

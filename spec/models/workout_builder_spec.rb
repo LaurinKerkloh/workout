@@ -1,6 +1,6 @@
 RSpec.describe WorkoutBuilder do
   def create(items, **attributes)
-    described_class.create!({name: "Test", items:, **attributes}, status: :draft)
+    described_class.create!({name: "Test", items:, **attributes}, user: users.laurin, status: :draft)
   end
 
   let(:dip) { performance_of(exercises.dip, {reps: 8}) }
@@ -15,7 +15,7 @@ RSpec.describe WorkoutBuilder do
     end
 
     it "builds the tree from JSON", :aggregate_failures do
-      workout = described_class.create!(JSON.parse(json), status: "draft")
+      workout = described_class.create!(JSON.parse(json), user: users.laurin, status: "draft")
 
       expect(workout).to have_attributes(name: "Legs", status: "draft", scheduled_on: Date.new(2026, 12, 16))
       expect(workout.performances.first).to have_attributes(superset_slot: "A1", rest_between_sets: 60, notes: "Slow")
@@ -31,7 +31,7 @@ RSpec.describe WorkoutBuilder do
 
     it "round-trips through serialize and JSON" do
       original = described_class.serialize(workouts.full_body_a)
-      copy = described_class.create!(JSON.parse(original.to_json), status: :planned)
+      copy = described_class.create!(JSON.parse(original.to_json), user: users.laurin, status: :planned)
 
       expect(copy.sets.map { [describe_set(it), it.targets] })
         .to eq(workouts.full_body_a.sets.map { [describe_set(it), it.targets] })
@@ -43,7 +43,7 @@ RSpec.describe WorkoutBuilder do
     end
 
     it "only creates drafts and planned workouts" do
-      expect { described_class.create!({name: "Test"}, status: "completed") }.to raise_error(described_class::Invalid, /status/)
+      expect { described_class.create!({name: "Test"}, user: users.laurin, status: "completed") }.to raise_error(described_class::Invalid, /status/)
     end
   end
 
@@ -97,7 +97,7 @@ RSpec.describe WorkoutBuilder do
     end
 
     it "rejects something other than an object" do
-      expect { described_class.create!([], status: :draft) }.to raise_error(described_class::Invalid)
+      expect { described_class.create!([], user: users.laurin, status: :draft) }.to raise_error(described_class::Invalid)
     end
   end
 

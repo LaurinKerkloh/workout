@@ -13,11 +13,12 @@ class Performance < ApplicationRecord
   before_update -> { workout.ensure_editable! }, if: -> { (changed - %w[next_time_notes updated_at]).any? }
 
   class << self
-    # exercise_id => its most recent performance with done sets in a completed workout
-    def last_by_exercise(exercise_ids, before: nil)
-      finished = joins(item: :workout).merge(Workout.completed)
+    # exercise_id => its most recent performance with done sets, in a completed workout of the same user from before
+    # `workout` started
+    def last_by_exercise(exercise_ids, workout:)
+      finished = joins(item: :workout).merge(Workout.completed.where(user_id: workout.user_id))
         .where(exercise_id: exercise_ids, id: ExerciseSet.done.select(:performance_id))
-      finished = finished.where(workouts: {started_at: ...before}) if before
+      finished = finished.where(workouts: {started_at: ...workout.started_at}) if workout.started_at
       ranked = finished.select(<<~SQL.squish)
         performances.id, ROW_NUMBER() OVER (
           PARTITION BY performances.exercise_id ORDER BY workouts.started_at DESC, performances.id DESC
@@ -31,7 +32,7 @@ class Performance < ApplicationRecord
     # Fills `last_performance` for all given performances with one lookup per workout
     def preload_last(performances)
       performances.group_by(&:workout).each do |workout, group|
-        last = last_by_exercise(group.map(&:exercise_id).uniq, before: workout.started_at)
+        last = last_by_exercise(group.map(&:exercise_id).uniq, workout:)
         group.each { it.last_performance = last[it.exercise_id] }
       end
       performances
@@ -83,7 +84,7 @@ class Performance < ApplicationRecord
   # [exercise, its last performance or nil], most recently done first
   def swap_options
     variants = exercise.variants.to_a
-    last = self.class.last_by_exercise(variants.map(&:id), before: workout.started_at)
+    last = self.class.last_by_exercise(variants.map(&:id), workout:)
     variants.sort_by { [-last[it.id]&.workout&.started_at.to_f, it.name] }.map { [it, last[it.id]] }
   end
 
