@@ -29,6 +29,19 @@ RSpec.describe Workout::Doing do
     end
   end
 
+  describe "#previous_step" do
+    it "is none at the start" do
+      expect(workout.previous_step).to be_nil
+    end
+
+    it "is the set before the next one, done or skipped", :aggregate_failures do
+      first, second = workout.sets
+
+      expect { first.log! }.to change(workout, :previous_step).to(first)
+      expect { second.skip! }.to change(workout, :previous_step).to(second)
+    end
+  end
+
   it "counts what is trained as one, without sections" do
     expect(workout.blocks.map(&:sets_count)).to eq([2, 3, 2, 1])
   end

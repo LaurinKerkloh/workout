@@ -1,0 +1,13 @@
+<%= tag.div(**attributes) do %>
+  <%= render TimerRingComponent.new(controller: "work-timer", label: "Get ready", left: READY_SECONDS, total: READY_SECONDS, color: :work) %>
+  <span class="wk-hidden" role="status" data-work-timer-target="status"></span>
+  <div class="wk-worktimer__actions">
+    <%= render ButtonComponent.new("Cancel", block: true, href: @cancel_url, data: {turbo_action: "replace"}) %>
+    <%= form_with url: @url, data: {work_timer_target: "form", action: "submit->work-timer#stop"} do %>
+      <%= hidden_field_tag :seconds, @seconds, id: nil, data: {work_timer_target: "seconds"} %>
+      <%= render ButtonComponent.new(
+        "Stop and log", icon: :check, variant: :primary, size: :xl, block: true, type: "submit", disabled: true, data: {work_timer_target: "button"}
+      ) %>
+    <% end %>
+  </div>
+<% end %>

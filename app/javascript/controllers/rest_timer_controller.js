@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { formatClock } from "lib/clock"
 import { serverClock } from "lib/server_clock"
+import { signalEnd } from "lib/timer_signal"
 
 // Counts down to an absolute time, so a phone that slept through the rest shows the right value when it wakes up.
 export default class extends Controller {
@@ -52,7 +53,7 @@ export default class extends Controller {
   #finish() {
     this.finished = true
     this.statusTarget.textContent = "Rest is over"
-    if (this.wasRunning) navigator.vibrate?.([200, 100, 200])
+    if (this.wasRunning) signalEnd()
     this.dispatch("finished")
   }
 

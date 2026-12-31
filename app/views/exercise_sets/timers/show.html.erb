@@ -1,0 +1,9 @@
+<%= render "workouts/doing_header", workout: @workout, back_href: workout_run_path(@workout) %>
+
+<div class="doing-rest">
+  <div>
+    <h2 class="title"><%= @set.exercise.name %></h2>
+    <p class="wk-caption"><%= [set_position(@set), (@set.side unless @set.both_side?), target(**@set.targets)].compact.join(" · ").upcase_first %></p>
+  </div>
+  <%= render WorkTimerComponent.new(seconds: @set.seconds, url: exercise_set_log_path(@set), cancel_url: workout_run_path(@workout)) %>
+</div>

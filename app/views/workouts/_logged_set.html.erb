@@ -1,8 +1,8 @@
-<%# locals: (set:, notes: false) %>
+<%# locals: (set:, notes: false, undo: "Undo") %>
 <div class="doing-logged">
-  <p class="wk-caption"><strong>Logged</strong> · <%= logged_set(set) %></p>
+  <p class="wk-caption"><strong><%= set.skipped? ? "Skipped" : "Logged" %></strong> · <%= logged_set(set) %></p>
   <% if notes %>
     <%= render "workouts/rests/notes", set: %>
   <% end %>
-  <%= render ButtonComponent.new("Undo", variant: :ghost, size: :sm, href: exercise_set_log_path(set), method: :delete) %>
+  <%= render ButtonComponent.new(undo, variant: :ghost, size: :sm, href: exercise_set_log_path(set), method: :delete) %>
 </div>

@@ -22,6 +22,9 @@ class ExerciseSet < ApplicationRecord
   before_destroy :ensure_workout_editable, unless: :destroyed_by_association
   after_destroy :close_gap, unless: :destroyed_by_association
 
+  # Has a time to count down
+  def timed? = seconds.to_i.positive?
+
   def targets = {reps:, seconds:, weight:}
 
   # Values left out or blank keep the target. Logging again corrects the values but not the time.

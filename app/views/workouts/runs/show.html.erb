@@ -1,6 +1,9 @@
 <%= render "workouts/doing_header", workout: @workout, back_href: root_path %>
 
 <div class="doing-stack">
+  <% if (previous = @workout.previous_step) %>
+    <%= render "workouts/logged_set", set: previous, undo: "Go back" %>
+  <% end %>
   <%= render "workouts/runs/now", set: @set %>
 
   <section class="wk-card doing-sets" aria-label="<%= @set.item.block.superset? ? "Rounds" : "Sets" %>">

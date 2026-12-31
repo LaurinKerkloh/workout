@@ -211,6 +211,25 @@ RSpec.describe "Doing a workout" do
     end
   end
 
+  describe "the timer" do
+    before { workout.start! }
+
+    it "is there for a timed set" do
+      get exercise_set_timer_path(set("Plank 1"))
+
+      expect(response.body).to have_css("[data-work-timer-seconds-value='#{set("Plank 1").seconds}']")
+    end
+
+    it "goes back to the run for a set without a time or that is done", :aggregate_failures do
+      set("Plank 1").log!
+
+      ["Bench press 1", "Plank 1"].each do |description|
+        get exercise_set_timer_path(set(description))
+        expect(response).to redirect_to(workout_run_path(workout))
+      end
+    end
+  end
+
   describe "the rest screen" do
     before { workout.start! }
 

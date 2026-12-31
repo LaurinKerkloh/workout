@@ -26,8 +26,4 @@ class RestTimerComponent < ApplicationComponent
   def left
     @left ||= (@ends_at - Time.current).ceil.clamp(0, @seconds)
   end
-
-  def offset
-    left.zero? ? 0 : (1 - left.fdiv(@seconds)).round(4)
-  end
 end

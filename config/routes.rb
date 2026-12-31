@@ -33,6 +33,7 @@ Rails.application.routes.draw do
   resources :exercise_sets, only: %i[update destroy] do
     scope module: :exercise_sets do
       resource :log, only: %i[new create update destroy]
+      resource :timer, only: :show
       resource :skip, only: :create
     end
   end

@@ -3,6 +3,11 @@ module Workout::Doing
 
   def next_step = sets.find(&:planned?)
 
+  # The set before the next step, done or skipped: where going back leads
+  def previous_step
+    sets.take_while { !it.planned? }.last
+  end
+
   def step_after(set)
     all = sets
     index = all.index(set)

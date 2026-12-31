@@ -1,0 +1,14 @@
+<div class="<%= class_names("wk-timer", "wk-timer--work" => @color == :work) %>">
+  <svg viewBox="0 0 280 280" aria-hidden="true">
+    <circle class="wk-timer__track" cx="140" cy="140" r="126"></circle>
+    <%= tag.circle(
+      class: "wk-timer__arc", cx: 140, cy: 140, r: 126, pathLength: 1, "stroke-dasharray": 1,
+      style: "stroke-dashoffset: #{offset}", data: target(:arc)
+    ) %>
+  </svg>
+  <div class="wk-timer__label">
+    <%= tag.div(@label, class: "wk-overline", data: target(:label)) %>
+    <%= tag.div(clock(@left), class: "wk-timer__time", role: "timer", aria: {label: @label}, data: target(:time)) %>
+    <div class="wk-caption">of <%= tag.span(clock(@total), data: target(:total)) %></div>
+  </div>
+</div>

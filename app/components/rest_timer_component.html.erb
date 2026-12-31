@@ -1,24 +1,5 @@
 <%= tag.div(**attributes) do %>
-  <div class="wk-timer">
-    <svg viewBox="0 0 280 280" aria-hidden="true">
-      <circle class="wk-timer__track" cx="140" cy="140" r="126"></circle>
-      <circle
-        class="wk-timer__arc"
-        cx="140"
-        cy="140"
-        r="126"
-        pathLength="1"
-        stroke-dasharray="1"
-        style="stroke-dashoffset: <%= offset %>"
-        data-rest-timer-target="arc"
-      ></circle>
-    </svg>
-    <div class="wk-timer__label">
-      <div class="wk-overline"><%= @label %></div>
-      <div class="wk-timer__time" role="timer" aria-label="<%= @label %>" data-rest-timer-target="time"><%= clock(left) %></div>
-      <div class="wk-caption">of <span data-rest-timer-target="total"><%= clock(@seconds) %></span></div>
-    </div>
-  </div>
+  <%= render TimerRingComponent.new(controller: "rest-timer", label: @label, left:, total: @seconds) %>
   <div class="wk-timer__adjust">
     <%= render ButtonComponent.new("− #{STEP} s", aria: {label: "#{STEP} seconds less"}, data: {action: "rest-timer#adjust", rest_timer_by_param: -STEP}) %>
     <%= render ButtonComponent.new("+ #{STEP} s", aria: {label: "#{STEP} seconds more"}, data: {action: "rest-timer#adjust", rest_timer_by_param: STEP}) %>

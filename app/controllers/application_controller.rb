@@ -8,13 +8,15 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :current_theme
+  helper_method :current_theme, :timer_sound?
 
   private
 
   def current_theme
     @current_theme ||= Theme.find(cookies[:theme])
   end
+
+  def timer_sound? = cookies[:timer_sound] != "off"
 
   def render_unsupported_browser
     # The static page has an inline stylesheet, which the policy would block

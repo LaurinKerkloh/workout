@@ -34,6 +34,8 @@ module DoingHelper
 
   def log_label(set) = set.both_side? ? "Log set" : "Log #{set.side} side"
 
+  def timer_label(set) = set.both_side? ? "Start timer" : "Start #{set.side} side"
+
   def adjust_label(set)
     [set.exercise.measured_by_time? ? "time" : "reps", ("weight" if set.exercise.weighted?)].compact.join(" or ").prepend("Adjust ")
   end

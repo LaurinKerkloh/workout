@@ -3,6 +3,9 @@
 <% content_for :head do %>
   <%# The pages are about this very moment, so Turbo must not show an older one %>
   <meta name="turbo-cache-control" content="no-cache">
+  <% if timer_sound? %>
+    <meta name="timer-sound" content="on">
+  <% end %>
 <% end %>
 <% content_for :header do %>
   <div data-controller="wake-lock" data-action="visibilitychange@document->wake-lock#request">

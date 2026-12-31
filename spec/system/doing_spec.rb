@@ -17,6 +17,14 @@ RSpec.describe "Doing a workout" do
     prepared << page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source:)
   end
 
+  def count_beeps
+    prepare_pages(<<~JS)
+      window.beeps = 0
+      const start = OscillatorNode.prototype.start
+      OscillatorNode.prototype.start = function(...args) { window.beeps++; return start.apply(this, args) }
+    JS
+  end
+
   after do
     prepared.each { page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", **it) }
   end
@@ -63,7 +71,7 @@ RSpec.describe "Doing a workout" do
     click_button "Log right side"
 
     expect(now).to have_text("Plank")
-    click_button "Log set"
+    click_button "Log set without timer"
     expect(now).to have_text("Set 2 of 2")
     click_button "Workout menu"
     click_button "Skip Plank set 2"
@@ -82,6 +90,22 @@ RSpec.describe "Doing a workout" do
     dip = workout.performances.find { it.exercise == exercises.dip }
     expect([dip.next_time_notes, dip.sets.first.reps]).to eq(["Add 2.5 kg", 9])
     expect(page.evaluate_script("localStorage.length")).to eq(0)
+  end
+
+  it "goes back step by step, also over a skipped set", :aggregate_failures do
+    start(build_workout(performance_of(exercises.dip, {reps: 8}, {reps: 8}, {reps: 8}, rest_between_sets: 0)))
+    expect(page).to have_no_button("Go back")
+    click_button "Log set"
+    expect(now).to have_text("Set 2 of 3")
+    click_button "Workout menu"
+    click_button "Skip Dip set 2"
+    expect(page).to have_text("Skipped · Dip set 2")
+
+    click_button "Go back"
+    expect(now).to have_text("Set 2 of 3")
+    click_button "Go back"
+    expect(now).to have_text("Set 1 of 3")
+    expect(page).to have_no_button("Go back")
   end
 
   it "keeps typed notes when the session ended before saving", :aggregate_failures do
@@ -145,6 +169,28 @@ RSpec.describe "Doing a workout" do
 
       expect(page).to have_css("[role=timer]")
       expect(page).to have_css(".wk-now", text: "Set 2 of 2", wait: 6)
+    end
+
+    context "with a counter for beeps" do
+      before { count_beeps }
+
+      it "beeps at the end", :aggregate_failures do
+        start(workout)
+        click_button "Log set"
+        expect(page).to have_css("[role=timer]")
+        expect(page.evaluate_script("window.beeps")).to eq(0)
+        expect(page).to have_css(".wk-now", text: "Set 2 of 2", wait: 6)
+        expect(page.evaluate_script("window.beeps")).to eq(2)
+      end
+
+      it "stays quiet when it is skipped", :aggregate_failures do
+        start(workout)
+        click_button "Log set"
+        click_link "Skip rest"
+        expect(page).to have_css(".wk-now", text: "Set 2 of 2")
+        sleep 3.5 # longer than the rest
+        expect(page.evaluate_script("window.beeps")).to eq(0)
+      end
     end
 
     it "moves on right away when it was over before the page opened" do
@@ -219,10 +265,44 @@ RSpec.describe "Doing a workout" do
     expect(page.evaluate_script("window.locks")).to eq(2)
   end
 
-  it "counts a timed set down" do
-    start(build_workout(performance_of(exercises.plank, {seconds: 45})))
-    click_button "Start timer"
+  describe "timing a set" do
+    let(:workout) { build_workout(performance_of(exercises.plank, {seconds:}, {seconds: 45}, rest_between_sets: 60)) }
+    let(:seconds) { 60 }
+    let(:set) { workout.sets.first }
 
-    expect(now).to have_text("0:44").and have_button("Stop timer")
+    context "when it is held to the end" do
+      let(:seconds) { 2 }
+
+      it "counts down to the start, then the set, and logs it", :aggregate_failures do
+        count_beeps
+        start(workout)
+        click_link "Start timer"
+        expect(page).to have_css(".wk-timer", text: /get ready/i).and have_button("Stop and log", disabled: true)
+        expect(page).to have_css(".wk-timer", text: /work/i, wait: 7)
+
+        expect(page).to have_text(/rest between sets/i, wait: 5)
+        expect(page).to have_text("Logged · Plank set 1 · 0:02")
+        expect(page.evaluate_script("window.beeps")).to eq(3)
+      end
+    end
+
+    it "logs the time held when it is stopped", :aggregate_failures do
+      start(workout)
+      click_link "Start timer"
+      expect(page).to have_css("[role=timer]", text: "0:58", wait: 10)
+      click_button "Stop and log"
+
+      expect(page).to have_text("Logged · Plank set 1")
+      expect(set.reload.seconds).to be_between(1, 4)
+    end
+
+    it "logs nothing when it is cancelled", :aggregate_failures do
+      start(workout)
+      click_link "Start timer"
+      click_link "Cancel"
+
+      expect(now).to have_text("Set 1 of 2")
+      expect(set.reload).to be_planned
+    end
   end
 end

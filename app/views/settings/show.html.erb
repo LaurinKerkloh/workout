@@ -25,6 +25,19 @@
   <% end %>
 </section>
 
+<section class="app-group" aria-labelledby="timer-heading">
+  <h2 class="wk-overline" id="timer-heading">Timer</h2>
+  <%= form_with url: settings_path, method: :patch do %>
+    <%= button_tag type: :submit, name: :timer_sound, value: timer_sound? ? "off" : "on", class: "wk-row app-choice", aria: {pressed: timer_sound?} do %>
+      <span class="wk-row__name">Sound</span>
+      <span class="wk-caption">Beeps when a rest or a timed set ends, while the app is open</span>
+      <% if timer_sound? %>
+        <%= render IconComponent.new(:check) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
 <section class="app-group" aria-labelledby="library-heading">
   <h2 class="wk-overline" id="library-heading">Library</h2>
   <%= link_to exercises_path, class: "wk-row" do %>

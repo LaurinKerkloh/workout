@@ -75,3 +75,5 @@ docker run -d --name workout -p 127.0.0.1:8080:80 -v workout_storage:/rails/stor
 ## Deployment
 
 `bin/setup-server` prepares a Debian 13 container once, `bin/deploy` puts the committed `main` on it. No Docker and no `master.key` on the server. [docs/deployment.md](docs/deployment.md) has the steps, rollback, backups and common failures.
+
+[docs/roadmap.md](docs/roadmap.md) has what is planned next.

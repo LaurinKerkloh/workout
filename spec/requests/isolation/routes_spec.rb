@@ -36,6 +36,7 @@ module OwnedRoutes
     "exercise_sets/logs#create" => -> { [training.sets.second] },
     "exercise_sets/logs#update" => -> { [training.sets.first, {reps: 1}] },
     "exercise_sets/logs#destroy" => -> { [training.sets.first] },
+    "exercise_sets/timers#show" => -> { [training.sets.find(&:timed?)] },
     "exercise_sets/skips#create" => -> { [training.sets.second] },
     "api/workouts#show" => -> { [workouts.full_body_b] },
     "api/workouts#update" => -> { [workouts.full_body_b, {name: "Mine"}] }
