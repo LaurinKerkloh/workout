@@ -11,8 +11,11 @@ class NowCardComponent < ApplicationComponent
       (tag.span(position, class: "wk-caption") if position)
     ])
   end
+  # Replaces the big numbers, e.g. with steppers
+  renders_one :target
   renders_one :note, NoteComponent
   renders_one :actions
+  renders_one :footer
 
   def initialize(name:, reps: nil, seconds: nil, weight: nil, side: nil, done_sides: [], **html)
     raise ArgumentError, "unknown side #{side.inspect}" unless side.nil? || SIDES.key?(side)

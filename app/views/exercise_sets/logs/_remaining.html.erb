@@ -1,0 +1,8 @@
+<%# locals: (set:) %>
+<%# adjusted_controller.js shows it once a value was changed. A logged set may already differ from the ones to come. %>
+<% remaining = set.performance.sets.select { it.planned? && it != set } %>
+<% if remaining.any? %>
+  <%= tag.div(class: "doing-remaining", hidden: !set.done? || remaining.all? { it.targets == set.targets }, data: {adjusted_target: "option"}) do %>
+    <%= render FieldComponent.new(label: "Use for the remaining sets", name: "remaining", id: dom_id(set, :remaining), type: :checkbox) %>
+  <% end %>
+<% end %>

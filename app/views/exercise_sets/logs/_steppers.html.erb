@@ -1,0 +1,10 @@
+<%# locals: (set:) %>
+<%# The amount and the weight of a set, in a form for its log %>
+<% if set.exercise.measured_by_time? %>
+  <%= render StepperComponent.new(name: "seconds", id: dom_id(set, :seconds), label: "Time", value: set.seconds, step: 5, max: 36_000, format: :time) %>
+<% else %>
+  <%= render StepperComponent.new(name: "reps", id: dom_id(set, :reps), label: "Reps", value: set.reps, max: 1000) %>
+<% end %>
+<% if set.exercise.weighted? || set.weight %>
+  <%= render StepperComponent.new(name: "weight", id: dom_id(set, :weight), label: "Weight · kg", value: set.weight, step: 2.5, max: 2000, input: {placeholder: "BW"}) %>
+<% end %>

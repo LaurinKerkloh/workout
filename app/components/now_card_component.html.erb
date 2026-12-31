@@ -12,9 +12,13 @@
       <% end %>
     </div>
   <% end %>
-  <div class="wk-now__target">
-    <%= render amount %>
-    <%= render load %>
+  <div class="<%= class_names("wk-now__target", "wk-now__target--steppers" => target?) %>">
+    <% if target? %>
+      <%= target %>
+    <% else %>
+      <%= render amount %>
+      <%= render load %>
+    <% end %>
   </div>
   <% if note? %>
     <div class="wk-now__note"><%= note %></div>
@@ -23,4 +27,5 @@
   <% if actions? %>
     <div class="wk-now__actions"><%= actions %></div>
   <% end %>
+  <%= footer %>
 <% end %>

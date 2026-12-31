@@ -82,6 +82,11 @@ button.wk-perf__handle::after { content: ""; position: absolute; inset: -14px; }
 .wk-now__where { display: flex; align-items: center; gap: var(--space-2); }
 .wk-now__where .wk-superset__letter { background: var(--accent); color: var(--on-accent); }
 .wk-now__note { margin-top: var(--space-4); }
+.wk-now__actions:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
+/* Weights have more digits than reps */
+.wk-now__target--steppers:has(> :nth-child(2)) { grid-template-columns: 4fr 5fr; }
+.wk-now__target--steppers:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
+.wk-now__target--steppers input.wk-stepper__value { font-size: 36px; line-height: 40px; }
 
 /* ---------- Banner, chips, rows ---------- */
 .wk-caption.wk-banner__text { grid-column: 2; color: var(--ink); }

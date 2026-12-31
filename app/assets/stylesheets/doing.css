@@ -10,7 +10,9 @@
 
 .doing-logged { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 40px; }
 .doing-logged strong { color: var(--ink); font-weight: inherit; }
-.doing-logged > .wk-caption { flex: 1; }
+.doing-logged > .wk-caption { flex: 1; display: flex; align-items: center; min-height: 40px; text-decoration: none; }
+.doing-logged u { text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.doing-remaining { margin-top: var(--space-3); }
 
 /* The end of the screen is where the thumb is */
 .doing-rest { flex: 1; display: flex; flex-direction: column; gap: var(--space-5); }

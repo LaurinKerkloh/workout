@@ -100,6 +100,12 @@ RSpec.describe "Doing a workout" do
       expect(response).to redirect_to(workout_rest_path(workout))
     end
 
+    it "doesn't change a logged set from a stale page" do
+      log "Bench press 1", reps: "7"
+
+      expect { log "Bench press 1", reps: "8", remaining: "1" }.not_to change { workout.reload.sets.map(&:reps) }
+    end
+
     it "corrects a logged set without moving the rest", :aggregate_failures do
       log "Bench press 1"
       logged = set("Bench press 1")

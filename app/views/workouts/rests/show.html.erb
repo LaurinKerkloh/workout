@@ -2,7 +2,7 @@
 
 <% logged = @workout.last_logged_set %>
 <div class="doing-rest">
-  <%= render "workouts/logged_set", set: logged, notes: true %>
+  <%= render "workouts/logged_set", set: logged, notes: true, from: "rest" %>
   <%= render RestTimerComponent.new(
     label: @rest.label, seconds: @rest.seconds, ends_at: @rest.ends_at,
     key: "#{logged.id}-#{logged.completed_at.to_f}",

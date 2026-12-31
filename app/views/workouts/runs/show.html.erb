@@ -4,7 +4,13 @@
   <% if (previous = @workout.previous_step) %>
     <%= render "workouts/logged_set", set: previous, undo: "Go back" %>
   <% end %>
-  <%= render "workouts/runs/now", set: @set %>
+  <% if @set.timed? %>
+    <%= render "workouts/runs/now", set: @set %>
+  <% else %>
+    <%= form_with url: exercise_set_log_path(@set), data: {controller: "adjusted", action: "stepper:change->adjusted#offer"} do %>
+      <%= render "workouts/runs/now", set: @set %>
+    <% end %>
+  <% end %>
 
   <section class="wk-card doing-sets" aria-label="<%= @set.item.block.superset? ? "Rounds" : "Sets" %>">
     <% if @set.item.block.superset? %>

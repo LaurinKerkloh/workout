@@ -1,6 +1,8 @@
-<%# locals: (set:, notes: false, undo: "Undo") %>
+<%# locals: (set:, notes: false, undo: "Undo", from: nil) %>
 <div class="doing-logged">
-  <p class="wk-caption"><strong><%= set.skipped? ? "Skipped" : "Logged" %></strong> · <%= logged_set(set) %></p>
+  <%= link_to new_exercise_set_log_path(set, from:), class: "wk-caption", data: {turbo_frame: "sheet"} do %>
+    <span><strong><%= set.skipped? ? "Skipped" : "Logged" %></strong> · <u><%= logged_set(set) %></u></span>
+  <% end %>
   <% if notes %>
     <%= render "workouts/rests/notes", set: %>
   <% end %>

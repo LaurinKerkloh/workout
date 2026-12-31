@@ -46,14 +46,13 @@ RSpec.describe "Doing a workout" do
 
     # No rest inside the round
     expect(now).to have_text("Dip")
-    click_link "Adjust reps or weight"
     click_button "Decrease reps"
-    within("dialog") { click_button "Log set" }
+    click_button "Log set"
 
     expect(page).to have_text(/rest between rounds/i)
     expect(page).to have_text("Logged · Dip set 1 · 7 reps")
     click_button "Undo"
-    expect(now).to have_text("Dip").and have_text("7")
+    expect(now).to have_text("Dip").and have_field("Reps", with: "7")
     click_button "Log set"
     click_link "Skip rest"
 
@@ -61,8 +60,10 @@ RSpec.describe "Doing a workout" do
     expect(now).to have_text(/round 2 of 2/i)
     click_link "7 done"
     wait_for_sheet
-    fill_in "Reps", with: "9\t"
-    click_button "Save"
+    within("dialog") do
+      fill_in "Reps", with: "9\t"
+      click_button "Save"
+    end
     expect(page).to have_link("9 done")
 
     click_button "Log set"
@@ -129,13 +130,13 @@ RSpec.describe "Doing a workout" do
     after { offline(false) }
 
     it "says so, also in a sheet, and works again later", :aggregate_failures do
-      start(build_workout(performance_of(exercises.dip, {reps: 8}, {reps: 8}, rest_between_sets: 0)))
+      start(build_workout(performance_of(exercises.plank, {seconds: 45}, {seconds: 45}, rest_between_sets: 0)))
       offline(true)
-      click_button "Log set"
+      click_button "Log set without timer"
       expect(page).to have_css("#flash [role=alert]", text: "No connection")
 
       offline(false)
-      click_link "Adjust reps or weight"
+      click_link "Adjust time"
       expect(page).to have_css("dialog").and have_no_css("[role=alert]")
       offline(true)
       within("dialog") { click_button "Log set" }
@@ -263,6 +264,36 @@ RSpec.describe "Doing a workout" do
 
     page.execute_script("document.dispatchEvent(new Event('visibilitychange'))")
     expect(page.evaluate_script("window.locks")).to eq(2)
+  end
+
+  describe "when it was harder than planned" do
+    let(:workout) { build_workout(performance_of(exercises.bench_press, *[{reps: 8, weight: 60}] * 3, rest_between_sets: 100)) }
+
+    def values = workout.reload.sets.map { [it.status, it.reps] }
+
+    before { start(workout) }
+
+    it "logs fewer reps and plans the remaining sets like that", :aggregate_failures do
+      expect(page).to have_no_field("Use for the remaining sets")
+      2.times { click_button "Decrease reps" }
+      check "Use for the remaining sets"
+      click_button "Log set"
+
+      expect(page).to have_css(".wk-nextup", text: "6 × 60")
+      expect(values).to eq([["done", 6], ["planned", 6], ["planned", 6]])
+    end
+
+    it "corrects the reps from the rest, which goes on", :aggregate_failures do
+      click_button "Log set"
+      click_link "Logged"
+      within("dialog") do
+        click_button "Decrease reps"
+        click_button "Save"
+      end
+
+      expect(page).to have_css("[role=timer]").and have_text("Logged · Bench press set 1 · 7 × 60 kg")
+      expect(values).to eq([["done", 7], ["planned", 8], ["planned", 8]])
+    end
   end
 
   describe "timing a set" do
