@@ -62,7 +62,7 @@ It creates the databases and adds the exercise library.
 **Mac.** The account command is in the [README](../README.md). Run it on the server through `workout`, which sets the app's user, directory, Ruby and environment:
 
 ```sh
-ssh -t root@192.168.0.171 workout <account command>
+ssh -t root@192.168.0.171 workout bin/rails users:create
 ```
 
 ## 5. DNS and certificate
