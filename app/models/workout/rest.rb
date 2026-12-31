@@ -34,7 +34,7 @@ Workout::Rest = Data.define(:seconds, :kind, :started_at, :next_set) do
     case kind
     when :sets then "Rest between sets"
     when :rounds then "Rest between rounds"
-    when :item then "Rest before #{next_set.exercise.name}"
+    when :item then "Rest between exercises"
     end
   end
 

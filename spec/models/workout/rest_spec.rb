@@ -10,11 +10,11 @@ RSpec.describe Workout::Rest do
   end
 
   it "rests after the exercise, named after the next one" do
-    expect(rest_after("Bench press 2")).to have_attributes(seconds: 150, kind: :item, label: "Rest before Pull-up")
+    expect(rest_after("Bench press 2")).to have_attributes(seconds: 150, kind: :item, label: "Rest between exercises")
   end
 
   it "takes the exercise's own rest within a superset round" do
-    expect(rest_after("Pull-up 1")).to have_attributes(seconds: 15, kind: :item, label: "Rest before Dip")
+    expect(rest_after("Pull-up 1")).to have_attributes(seconds: 15, kind: :item, label: "Rest between exercises")
   end
 
   it "rests between rounds" do
@@ -30,7 +30,7 @@ RSpec.describe Workout::Rest do
   end
 
   it "takes the superset's rest after its last round" do
-    expect(rest_after("Pull-up 2")).to have_attributes(seconds: 100, kind: :item, label: "Rest before Bulgarian split squat")
+    expect(rest_after("Pull-up 2")).to have_attributes(seconds: 100, kind: :item, label: "Rest between exercises")
   end
 
   it "doesn't rest between sides" do
@@ -42,7 +42,7 @@ RSpec.describe Workout::Rest do
   end
 
   it "takes the exercise's rest when the section has none" do
-    expect(rest_after("Bulgarian split squat 2 right")).to have_attributes(seconds: 70, label: "Rest before Plank")
+    expect(rest_after("Bulgarian split squat 2 right")).to have_attributes(seconds: 70, label: "Rest between exercises")
   end
 
   it "prefers the section's rest when that is finished, too" do
