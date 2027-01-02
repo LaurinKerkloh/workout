@@ -97,7 +97,7 @@ class Performance < ApplicationRecord
       change_sides unless old_exercise.laterality == new_exercise.laterality
       sets.each do |set|
         set.assign_attributes(new_exercise.default_targets(reps: 10)) unless old_exercise.measure == new_exercise.measure
-        set.weight = nil unless new_exercise.weighted?
+        set.weight = nil if !new_exercise.weighted? || (set.weight&.negative? && !new_exercise.assistable?)
         set.save!
       end
     end

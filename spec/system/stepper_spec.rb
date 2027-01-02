@@ -43,6 +43,18 @@ RSpec.describe "Stepper", type: :system do
     expect(page).to have_field("Added weight · kg", with: "2.5")
   end
 
+  it "types negative numbers with the toggle and steps through zero", :aggregate_failures do
+    click_button "Assisted"
+    fill_in "Load · kg", with: "2.5\t"
+    expect(submitted("load")).to eq("-2.5")
+
+    2.times { click_button "Increase load" }
+    expect(page).to have_field("Load · kg", with: "2.5").and have_css("button[aria-pressed=false]", text: "Assisted")
+
+    click_button "Assisted"
+    expect(page).to have_field("Load · kg", with: "-2.5").and have_css("button[aria-pressed=true]", text: "Assisted")
+  end
+
   it "fires one change per change, typed or stepped" do
     page.execute_script("window.changes = []; document.addEventListener('change', e => changes.push(e.target.name + '=' + e.target.value))")
     click_button "More reps"

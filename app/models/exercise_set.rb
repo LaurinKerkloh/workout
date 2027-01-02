@@ -15,8 +15,8 @@ class ExerciseSet < ApplicationRecord
   validates :number, numericality: {only_integer: true, in: 1..MAX_PER_PERFORMANCE}
   validates :reps, numericality: {only_integer: true, in: 0..1000}, allow_nil: true
   validates :seconds, numericality: {only_integer: true, in: 0..36_000}, allow_nil: true
-  validates :weight, numericality: {in: 0..2000}, allow_nil: true
-  validate :side_matches_exercise, :target_matches_exercise, if: -> { performance&.exercise }
+  validates :weight, numericality: {in: -2000..2000}, allow_nil: true
+  validate :side_matches_exercise, :target_matches_exercise, :assistance_matches_exercise, if: -> { performance&.exercise }
 
   before_create :ensure_workout_editable
   before_destroy :ensure_workout_editable, unless: :destroyed_by_association
@@ -64,6 +64,12 @@ class ExerciseSet < ApplicationRecord
     used, unused = exercise.measured_by_time? ? %i[seconds reps] : %i[reps seconds]
     errors.add(used, :blank) if self[used].nil?
     errors.add(unused, "must be empty, #{exercise.name} is measured in #{used}") if self[unused]
+  end
+
+  def assistance_matches_exercise
+    return unless weight&.negative? && !exercise.assistable?
+
+    errors.add(:weight, "can't be negative, #{exercise.name} can't be assisted")
   end
 
   # A set goes with its other side, and later sets move up. One by one because of the unique index.

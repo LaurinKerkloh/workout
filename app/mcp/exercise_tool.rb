@@ -15,7 +15,7 @@ class ExerciseTool < ApplicationTool
         group: exercise.group_name,
         primary_muscles: exercise.primary_muscles.map(&:name),
         secondary_muscles: exercise.secondary_muscles.map(&:name),
-        **exercise.slice(:laterality, :measure, :weighted, :focus, :about, :notes).symbolize_keys
+        **exercise.slice(:laterality, :measure, :weighted, :assistable, :focus, :about, :notes).symbolize_keys
       }.compact
     end
   end

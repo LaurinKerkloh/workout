@@ -9,6 +9,13 @@ RSpec.describe StepperComponent, type: :component do
     expect(page).to have_button("Decrease weight", type: "button").and have_button("Increase weight", type: "button")
   end
 
+  it "submits a negative number with a plain hyphen and shows its sign as a toggle", :aggregate_failures do
+    render_inline(described_class.new(name: "weight", label: "Weight · kg", value: BigDecimal(-27), min: -100, negative_label: "Assisted"))
+
+    expect(page).to have_field("Weight · kg", with: "-27")
+    expect(page).to have_css("button[aria-pressed=true]", text: "Assisted")
+  end
+
   it "shows a time as a clock and submits seconds", :aggregate_failures do
     render_inline(described_class.new(name: "seconds", label: "Time", value: 45, format: :time))
 

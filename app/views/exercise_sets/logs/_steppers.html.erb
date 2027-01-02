@@ -6,5 +6,6 @@
   <%= render StepperComponent.new(name: "reps", id: dom_id(set, :reps), label: "Reps", value: set.reps, max: 1000) %>
 <% end %>
 <% if set.exercise.weighted? || set.weight %>
-  <%= render StepperComponent.new(name: "weight", id: dom_id(set, :weight), label: "Weight · kg", value: set.weight, step: 2.5, max: 2000, input: {placeholder: "BW"}) %>
+  <%= render StepperComponent.new(name: "weight", id: dom_id(set, :weight), label: "Weight · kg", value: set.weight, step: 2.5,
+    min: set.exercise.weight_range.min, max: set.exercise.weight_range.max, negative_label: ("Assisted" if set.exercise.assistable?), input: {placeholder: "BW"}) %>
 <% end %>

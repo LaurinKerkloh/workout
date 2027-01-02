@@ -39,7 +39,7 @@ class ExercisesController < ApplicationController
   end
 
   def exercise_params
-    params.expect(exercise: [:name, :about, :focus, :notes, :laterality, :measure, :weighted, :group_name,
+    params.expect(exercise: [:name, :about, :focus, :notes, :laterality, :measure, :weighted, :assistable, :group_name,
       primary_muscle_ids: [], secondary_muscle_ids: []])
   end
 

@@ -10,6 +10,7 @@ class ListExercisesTool < ExerciseTool
     laterality: "unilateral" exercises are done left and right, one planned set covers both sides.
     measure: "reps" exercises need reps in every set, "time" exercises need seconds.
     weighted: whether sets usually have a weight in kg. `about` says what the weight means, e.g. per dumbbell.
+    assistable: whether sets can have a negative weight, the assistance by a band or machine.
   TEXT
   annotations(**READ_ONLY)
   input_schema(

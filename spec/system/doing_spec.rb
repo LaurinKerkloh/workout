@@ -31,6 +31,19 @@ RSpec.describe "Doing a workout" do
 
   def now = find(".wk-now")
 
+  it "logs an assisted set", :aggregate_failures do
+    workout = build_workout(performance_of(exercises.pull_up, {reps: 8}, {reps: 8}))
+    start(workout)
+
+    click_button "Assisted"
+    fill_in "Weight · kg", with: "27\t"
+    check "Use for the remaining sets"
+    click_button "Log set"
+
+    expect(page).to have_text("Logged · Pull-up set 1 · 8 × −27 kg")
+    expect(workout.reload.sets.map(&:weight)).to eq([-27, -27])
+  end
+
   it "goes through a superset, both sides and a timed set to the end", :aggregate_failures do
     workout = build_workout(
       {type: "superset", rest_between_rounds: 60, rest_after_seconds: 60, items: [

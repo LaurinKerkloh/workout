@@ -9,9 +9,9 @@ module FormattingHelper
     format("%d:%02d:%02d", *minutes.divmod(60), seconds)
   end
 
-  # 57.5 → "57.5", 60.0 → "60"
+  # 57.5 → "57.5", 60.0 → "60", assistance of 27 kg → "−27"
   def weight(kilos)
-    number_with_precision(kilos, precision: 2, strip_insignificant_zeros: true) if kilos
+    number_with_precision(kilos, precision: 2, strip_insignificant_zeros: true).sub("-", "−") if kilos
   end
 
   # "Today", "Tomorrow", "Wed 16 Dec"; the year only when it's far enough away to be ambiguous

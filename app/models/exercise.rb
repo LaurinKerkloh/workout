@@ -3,6 +3,7 @@ class Exercise < ApplicationRecord
 
   belongs_to :exercise_group, optional: true
   has_many :performances, dependent: :restrict_with_error
+  has_many :exercise_sets, through: :performances
 
   enum :laterality, {bilateral: "bilateral", unilateral: "unilateral"}, validate: true
   enum :measure, {reps: "reps", time: "time"}, prefix: :measured_by, validate: true
@@ -13,8 +14,9 @@ class Exercise < ApplicationRecord
   validates :focus, length: {maximum: 200}
   validates :about, :notes, length: {maximum: 5000}
   validates :group_name, length: {maximum: 100}
-  validates :weighted, inclusion: [true, false]
-  validate :set_format_is_fixed_once_used, on: :update
+  validates :weighted, :assistable, inclusion: [true, false]
+  validate :assistance_is_a_weight
+  validate :set_format_is_fixed_once_used, :assisted_sets_stay_valid, on: :update
 
   scope :name_contains, ->(text) { where(arel_table[:name].matches("%#{sanitize_sql_like(text)}%", "\\")) }
 
@@ -39,6 +41,9 @@ class Exercise < ApplicationRecord
   # The sides one set of this exercise consists of
   def sides = unilateral? ? %w[left right] : %w[both]
 
+  # In kg. Below zero is assistance, so that higher is always harder.
+  def weight_range = (assistable? ? -2000 : 0)..2000
+
   # The exercises it can be swapped for, and itself
   def variants = Exercise.where(id:).or(Exercise.where(exercise_group_id: exercise_group_id || []))
 
@@ -47,6 +52,17 @@ class Exercise < ApplicationRecord
   end
 
   private
+
+  def assistance_is_a_weight
+    errors.add(:assistable, "needs an exercise with weight") if assistable? && !weighted?
+  end
+
+  def assisted_sets_stay_valid
+    # As SQL, because ExerciseSet normalizes the 0 of a range to nil
+    return unless assistable_changed?(to: false) && exercise_sets.where("exercise_sets.weight < 0").exists?
+
+    errors.add(:assistable, "can't be turned off, there are assisted sets")
+  end
 
   # Existing sets are stored per side and as reps or seconds, so they would stop making sense
   def set_format_is_fixed_once_used

@@ -84,6 +84,7 @@ RSpec.describe "Exercises" do
     {
       "an unknown enum value" => {laterality: "sideways"},
       "an unknown muscle" => {primary_muscle_ids: ["99999"]},
+      "assistance without weight" => {weighted: "0", assistable: "1"},
       "a missing name" => {name: " "},
       "a name that is too long" => {name: "x" * 101}
     }.each do |problem, attributes|
@@ -147,6 +148,15 @@ RSpec.describe "Exercises" do
       patch exercise_path(bench_press), params: {exercise: {measure: "time"}}
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to have_css(".wk-field__error", text: "can't change once")
+    end
+
+    it "stays assistable while it has assisted sets", :aggregate_failures do
+      build_workout(performance_of(exercises.pull_up, {reps: 8, weight: -27}))
+
+      patch exercise_path(exercises.pull_up), params: {exercise: {assistable: "0"}}
+      expect(response.body).to have_css("#exercise_assistable_error", text: "can't be turned off")
+      patch exercise_path(exercises.dip), params: {exercise: {assistable: "0"}}
+      expect(exercises.dip.reload).not_to be_assistable
     end
 
     it "refuses to be deleted" do

@@ -8,7 +8,7 @@ RSpec.describe FormattingHelper, type: :helper do
   end
 
   it "drops insignificant zeros from weights" do
-    expect([BigDecimal("57.50"), BigDecimal(60), 1.25].map { helper.weight(it) }).to eq(%w[57.5 60 1.25])
+    expect([BigDecimal("57.50"), BigDecimal(60), 1.25, -27].map { helper.weight(it) }).to eq(%w[57.5 60 1.25 −27])
   end
 
   it "names days relative to today" do

@@ -3,4 +3,5 @@
   <%= render StepperComponent.new(name: "weight", label: "Weight · kg", value: 62.5, step: 2.5, max: 500) %>
   <%= render StepperComponent.new(name: "seconds", label: "Time", value: 45, step: 5, max: 3600, format: :time) %>
   <%= render StepperComponent.new(name: "added", label: "Added weight · kg", step: 2.5) %>
+  <%= render StepperComponent.new(name: "load", label: "Load · kg", step: 2.5, min: -100, max: 100, negative_label: "Assisted", input: {placeholder: "BW"}) %>
 </div>

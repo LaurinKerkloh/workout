@@ -63,7 +63,11 @@ module WorkoutSchema
       properties: {
         reps: {type: "integer", minimum: 0, maximum: 1000},
         seconds: {type: "integer", minimum: 0, maximum: 36_000},
-        weight: {type: "number", minimum: 0, maximum: 2000, description: "kg, up to two decimals. Leave out for bodyweight."},
+        weight: {
+          type: "number", minimum: -2000, maximum: 2000,
+          description: "kg, up to two decimals. Leave out for bodyweight. Negative for assistance by a band or machine, " \
+            "only for exercises that are assistable: -27 takes off 27 kg."
+        },
         side: {
           type: "string", enum: %w[both left right],
           description: "Leave out: a set of a unilateral exercise then becomes a left and a right one. Only for different " \

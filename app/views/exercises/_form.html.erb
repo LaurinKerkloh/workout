@@ -20,6 +20,8 @@
     options: [["Reps", "reps"], ["Time", "time"]], error: exercise.errors[:measure], **fixed) %>
   <%= render FieldComponent.new(label: "With weight", name: "exercise[weighted]", value: exercise.weighted, type: :checkbox,
     error: exercise.errors[:weighted]) %>
+  <%= render FieldComponent.new(label: "Can be assisted", name: "exercise[assistable]", value: exercise.assistable, type: :checkbox,
+    error: exercise.errors[:assistable], hint: "By a band or a machine. Assistance counts as negative weight.") %>
 
   <%= render FieldComponent.new(label: "Focus", name: "exercise[focus]", value: exercise.focus, error: exercise.errors[:focus],
     hint: "A few words, like core or spine.", input: {maxlength: 200}) %>

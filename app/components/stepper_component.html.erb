@@ -9,6 +9,11 @@
       <%= render IconComponent.new(:plus) %>
     <% end %>
   </div>
+  <% if @negative_label %>
+    <%= tag.button(type: "button", class: "wk-stepper__sign", aria: {pressed: @value.to_f.negative?}, data: {stepper_target: "sign", action: "stepper#toggleSign"}) do %>
+      <%= render IconComponent.new(:check) %><%= @negative_label %>
+    <% end %>
+  <% end %>
   <% if time? %>
     <%= tag.input(type: "hidden", name: @name, value: @value, data: {stepper_target: "field"}) %>
   <% end %>

@@ -6,6 +6,7 @@ class WorkoutHistoryTool < ApplicationTool
 
     Each exercise lists its sets with the reps, seconds and weight (kg) that were done. Sets with status "skipped"
     were not done and show the plan instead. `next_time_notes` is what the person wants to change next time.
+    A negative weight is assistance by a band or machine, so -20 is harder than -27.
     `superset_slot` such as "A2" means second exercise of superset A.
 
     Filter by date, or by exercise_id to follow the progress of one exercise. get_workout returns a single workout

@@ -2,9 +2,9 @@ import { Controller } from "@hotwired/stimulus"
 import { formatClock, parseClock } from "lib/clock"
 
 // `display` is the visible text input. For numbers it is the form field itself; for times it shows 0:45 while
-// the hidden `field` holds the seconds.
+// the hidden `field` holds the seconds. With a `sign` toggle, numbers typed without a sign get the one it shows.
 export default class extends Controller {
-  static targets = ["display", "field"]
+  static targets = ["display", "field", "sign"]
   static values = { step: { type: Number, default: 1 }, min: Number, max: Number, format: String }
 
   increment() {
@@ -24,9 +24,17 @@ export default class extends Controller {
     if (!event.isTrusted) return // dispatched by #write
 
     event.stopImmediatePropagation()
-    const value = this.#parse(this.displayTarget.value)
+    let value = this.#parse(this.displayTarget.value)
+    if (this.#isNegative && value > 0) value = -value
     if (Number.isNaN(value)) this.#show()
     else this.#write(value)
+  }
+
+  // Also works before there is a number
+  toggleSign() {
+    const negative = !this.#isNegative
+    if (this.#value) this.#write(-this.#value)
+    this.signTarget.setAttribute("aria-pressed", negative)
   }
 
   #step(direction) {
@@ -43,6 +51,7 @@ export default class extends Controller {
     this.#field.value = value
     this.#field.setAttribute("value", value)
     this.#show()
+    if (this.hasSignTarget) this.signTarget.setAttribute("aria-pressed", value < 0)
     if (!changed) return
 
     this.#field.dispatchEvent(new Event("change", { bubbles: true }))
@@ -68,6 +77,10 @@ export default class extends Controller {
 
   get #field() {
     return this.hasFieldTarget ? this.fieldTarget : this.displayTarget
+  }
+
+  get #isNegative() {
+    return this.hasSignTarget && this.signTarget.getAttribute("aria-pressed") === "true"
   }
 
   get #isTime() {

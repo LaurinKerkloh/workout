@@ -14,6 +14,13 @@ RSpec.describe SetsHelper do
     expect(helper.sets_log(mixed)).to eq("8 × 60, 6 × 62.5 kg")
   end
 
+  it "lists assisted, bodyweight and weighted sets", :aggregate_failures do
+    assisted = sets(8, 8, weight: -27)
+    expect(helper.sets_log(assisted)).to eq("8, 8 × −27 kg")
+    expect(helper.sets_log([assisted.first, ExerciseSet.new(number: 2, reps: 5, status: :done)])).to eq("8 × −27 kg, 5 reps")
+    expect(helper.sets_weight(assisted + sets(8, weight: -18))).to eq("−27 to −18 kg")
+  end
+
   it "lists bodyweight sets as reps and leaves out skipped sets" do
     expect(helper.sets_log(sets(8, 6) + sets(5, status: :skipped))).to eq("8, 6 reps")
   end

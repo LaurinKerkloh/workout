@@ -142,6 +142,15 @@ RSpec.describe Performance do
       expect(targets(performance("Back squat"))).to eq([[1, "both", 10, nil, 16.0], [2, "both", 10, nil, 16.0]])
     end
 
+    it "keeps assistance only for an assistable exercise", :aggregate_failures do
+      assisted = build_workout(performance_of(exercises.pull_up, {reps: 8, weight: -27})).performances.first
+
+      assisted.swap_exercise!(exercises.chin_up)
+      expect(targets(assisted)).to eq([[1, "both", 8, nil, -27.0]])
+      assisted.swap_exercise!(exercises.lat_pulldown)
+      expect(targets(assisted)).to eq([[1, "both", 8, nil, nil]])
+    end
+
     it "uses default seconds and no weight for an unweighted timed exercise" do
       performance("Bench press").swap_exercise!(exercises.plank)
 

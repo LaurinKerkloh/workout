@@ -31,7 +31,8 @@
         <%= render StepperComponent.new(name: "exercise_set[reps]", label: "Reps · #{suffix}", value: set.reps, min: 1, max: 1000) %>
       <% end %>
       <% if exercise.weighted? %>
-        <%= render StepperComponent.new(name: "exercise_set[weight]", label: "Weight · kg", value: set.weight, step: 2.5, max: 2000) %>
+        <%= render StepperComponent.new(name: "exercise_set[weight]", label: "Weight · kg", value: set.weight, step: 2.5,
+          min: exercise.weight_range.min, max: exercise.weight_range.max, negative_label: ("Assisted" if exercise.assistable?)) %>
       <% end %>
       <p class="plan-steppers__status" role="alert" data-autosave-target="status"></p>
     <% end %>

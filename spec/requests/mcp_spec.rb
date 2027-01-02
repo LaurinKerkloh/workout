@@ -61,7 +61,7 @@ RSpec.describe "MCP server" do
     it "describes the exercises" do
       expect(call_tool("list_exercises", name: "bulgarian")["structuredContent"]).to match("total" => 1, "exercises" => [include(
         "id" => exercises.bulgarian_split_squat.id, "group" => "Single leg", "primary_muscles" => %w[Quads Glutes],
-        "secondary_muscles" => ["Hamstrings"], "laterality" => "unilateral", "measure" => "reps", "weighted" => true
+        "secondary_muscles" => ["Hamstrings"], "laterality" => "unilateral", "measure" => "reps", "weighted" => true, "assistable" => false
       )])
     end
 
@@ -103,6 +103,13 @@ RSpec.describe "MCP server" do
 
       items = [{type: "performance", exercise_id: exercise["id"], sets: [{reps: 12, weight: 10}]}]
       expect(call_tool("create_workout", name: "Push", items:)["isError"]).to be(false)
+    end
+
+    it "takes assisted sets for an assistable one" do
+      exercise = call_tool("create_exercise", **fly, name: "Ring dip", assistable: true)["structuredContent"]
+      items = [{type: "performance", exercise_id: exercise["id"], sets: [{reps: 8, weight: -27.5}]}]
+
+      expect(call_tool("create_workout", name: "Push", items:).dig("structuredContent", "items", 0, "sets", 0)).to include("weight" => -27.5)
     end
 
     it "makes a new group for an unknown name" do

@@ -12,15 +12,15 @@ library = {
     {name: "Dumbbell bench press", primary: ["Chest"], secondary: ["Triceps", "Front delts"], about: "Press with a dumbbell in each hand. The weight is per dumbbell."},
     {name: "Incline bench press", primary: ["Chest", "Front delts"], secondary: ["Triceps"], about: "Bench at about 30°, bar to the upper chest."},
     {name: "Weighted push-up", primary: ["Chest"], secondary: ["Triceps", "Front delts", "Abs"], about: "Push-up with a plate or vest. The weight is the extra load."},
-    {name: "Dip", primary: ["Chest", "Triceps"], secondary: ["Front delts"], about: "Shoulders down, lower until the upper arms are parallel to the floor."}
+    {name: "Dip", assistable: true, primary: ["Chest", "Triceps"], secondary: ["Front delts"], about: "Shoulders down, lower until the upper arms are parallel to the floor."}
   ],
   "Vertical press" => [
     {name: "Overhead press", primary: ["Front delts"], secondary: ["Triceps", "Side delts"], about: "Press the bar from the shoulders overhead, ribs down."},
     {name: "Dumbbell shoulder press", primary: ["Front delts"], secondary: ["Triceps", "Side delts"], about: "Seated or standing. The weight is per dumbbell."}
   ],
   "Vertical pull" => [
-    {name: "Pull-up", primary: ["Lats"], secondary: ["Biceps", "Upper back"], about: "From a dead hang until the chin is over the bar."},
-    {name: "Chin-up", primary: ["Lats", "Biceps"], secondary: ["Upper back"], about: "Pull-up with an underhand grip."},
+    {name: "Pull-up", assistable: true, primary: ["Lats"], secondary: ["Biceps", "Upper back"], about: "From a dead hang until the chin is over the bar."},
+    {name: "Chin-up", assistable: true, primary: ["Lats", "Biceps"], secondary: ["Upper back"], about: "Pull-up with an underhand grip."},
     {name: "Lat pulldown", primary: ["Lats"], secondary: ["Biceps", "Upper back"], about: "Pull the bar to the upper chest."}
   ],
   "Horizontal pull" => [

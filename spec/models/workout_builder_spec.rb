@@ -69,7 +69,7 @@ RSpec.describe WorkoutBuilder do
       "an invalid rest" => [-> { [dip.merge(rest_after_seconds: -5)] }, /\Aitems\[0\]\.rest_after_seconds: must be in/],
       "a rest of the wrong type" => [-> { [dip.merge(rest_between_sets: "90")] }, "items[0].rest_between_sets: must be a whole number"],
       "a weight of the wrong type" => [-> { [bench({reps: 5, weight: "heavy"})] }, "items[0].sets[1].weight: must be a number"],
-      "a negative weight" => [-> { [bench({reps: 5, weight: -1})] }, /\Aitems\[0\]\.sets\[1\]\.weight: must be in/],
+      "a negative weight" => [-> { [bench({reps: 5, weight: -1})] }, /\Aitems\[0\]\.sets\[1\]\.weight: can't be negative/],
       "a set without reps" => [-> { [bench({weight: 5})] }, "items[0].sets[1].reps: can't be blank"],
       "a side for a bilateral exercise" => [-> { [bench({side: "left", reps: 5})] }, "items[0].sets[1].side: must be both for Bench press"],
       "a missing last side" => [-> { [one_sided({reps: 5}, {side: "left", reps: 5})] }, "items[0].sets[1]: needs a set for the right side too"],

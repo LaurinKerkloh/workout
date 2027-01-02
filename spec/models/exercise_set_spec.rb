@@ -9,6 +9,14 @@ RSpec.describe ExerciseSet do
       expect(set.tap(&:validate).errors.attribute_names).to contain_exactly(:reps, :weight)
     end
 
+    it "takes assistance only for an assistable exercise", :aggregate_failures do
+      pull_up = workout.sets.find { it.exercise == exercises.pull_up }
+
+      expect(pull_up.tap { it.weight = -27 }).to be_valid
+      expect(pull_up.tap { it.weight = -2001 }).not_to be_valid
+      expect(set.tap { it.weight = -27 }).not_to be_valid
+    end
+
     it "takes only both sides for a bilateral exercise" do
       expect { set.side = "left" }.to change(set, :valid?).to(false)
     end
